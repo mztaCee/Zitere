@@ -14,7 +14,6 @@ export default function OtpScreen({
   const [busy, setBusy] = useState(false)
   const [now, setNow] = useState(() => Date.now())
 
-  // Tick once a second so the resend countdown updates.
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
@@ -73,13 +72,20 @@ export default function OtpScreen({
   }
 
   return (
-    <form onSubmit={submit}>
-      <p className="text-gray-600">
-        Enter the {session.codeLength}-digit code sent to{' '}
-        <strong className="break-all text-gray-900">{session.email}</strong>.
-        Check your spam folder if it is not in your inbox.
+    <form onSubmit={submit} className="-mt-1">
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Almost there</p>
+      <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Enter your code</h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
+        We sent a {session.codeLength}-digit code to{' '}
+        <span className="font-medium text-slate-800 break-all">{session.email}</span>.
+        Check spam if it is not in your inbox.
       </p>
+
+      <label className="mt-5 mb-1.5 block text-xs font-medium text-slate-600" htmlFor="zitere-otp">
+        One-time code
+      </label>
       <Input
+        id="zitere-otp"
         type="text"
         inputMode="numeric"
         autoComplete="one-time-code"
@@ -88,15 +94,19 @@ export default function OtpScreen({
         value={otp}
         onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
         autoFocus
+        className="!my-0 rounded-xl border-slate-200 bg-slate-50 text-center text-lg tracking-[0.35em] font-semibold tabular-nums focus:bg-white"
       />
-      <Button type="submit" disabled={busy}>Verify</Button>
 
-      <div className="mt-3 flex items-center justify-between text-sm">
+      <Button type="submit" disabled={busy} className="mt-4 rounded-xl">
+        {busy ? 'Verifying...' : 'Verify and open wallet'}
+      </Button>
+
+      <div className="mt-4 flex items-center justify-between text-sm">
         <button
           type="button"
           onClick={onChangeEmail}
           disabled={busy}
-          className="text-gray-500 hover:text-gray-700"
+          className="font-medium text-slate-500 hover:text-slate-800 disabled:opacity-50"
         >
           Change email
         </button>
@@ -104,9 +114,9 @@ export default function OtpScreen({
           type="button"
           onClick={resend}
           disabled={busy || secondsLeft > 0}
-          className="font-medium text-blue-600 hover:text-blue-700 disabled:text-gray-400"
+          className="font-medium text-blue-600 hover:text-blue-700 disabled:text-slate-400"
         >
-          {secondsLeft > 0 ? `Resend code in ${secondsLeft}s` : 'Resend code'}
+          {secondsLeft > 0 ? `Resend in ${secondsLeft}s` : 'Resend code'}
         </button>
       </div>
     </form>
