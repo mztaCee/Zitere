@@ -224,7 +224,7 @@ export default function ReceiveScreen({ fiberId, incoming = null, ngnPerUsd, rat
               </div>
 
               <p className="mt-5 text-5xl font-extrabold tabular-nums tracking-tight sm:text-6xl">
-                {usd ? `$${usd.toFixed(2)}` : <span className="text-white/40">$ any</span>}
+                {usd ? `$${usd.toFixed(2)}` : <span className="text-white/40">$0.00</span>}
               </p>
               <p className="mt-2 min-h-5 truncate text-sm text-blue-100/90">{note ? `“${note}”` : ngn ? `≈ ₦${ngn.toLocaleString('en-NG')}` : 'They choose the amount'}</p>
 
@@ -315,7 +315,7 @@ export default function ReceiveScreen({ fiberId, incoming = null, ngnPerUsd, rat
                   </p>
                 ) : (
                   <p className="mt-6 text-5xl font-extrabold tabular-nums tracking-tight">
-                    {usd ? `$${usd.toFixed(2)}` : <span className="text-white/40">$ any</span>}
+                    {usd ? `$${usd.toFixed(2)}` : <span className="text-white/40">$0.00</span>}
                   </p>
                 )}
 
