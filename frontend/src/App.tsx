@@ -113,11 +113,7 @@ export default function App() {
   const onWallet = screen === 'wallet'
 
   return (
-    <Card compact={onWallet}>
-      {!onWallet && screen !== 'loading' && (
-        <p className="mb-4 text-slate-600">Hold dollars from your OPay wallet. No crypto jargon.</p>
-      )}
-
+    <Card compact={onWallet || screen === 'email' || screen === 'otp'}>
       {screen === 'loading' && <p className="text-slate-500">Loading...</p>}
       {screen === 'email' && (
         <EmailScreen
