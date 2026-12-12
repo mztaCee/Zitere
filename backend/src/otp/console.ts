@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import type { OtpProvider, SendResult, VerifyResult } from '../types/index.js';
-
-const OTP = { length: 6, ttlMinutes: 5, maxAttempts: 5 };
+import { OTP } from '../config.js';
 
 interface Pending {
   hash: string;
