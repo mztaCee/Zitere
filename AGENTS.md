@@ -49,7 +49,8 @@ so restart the backend after editing it.
 ## Rules
 
 - **Never commit secrets.** No tokens, keys, passwords or `.env.local` values in code, docs, tests or
-  commit messages. Fiber node keys live in Fly secrets and a private backup outside the repo.
+  commit messages. Fiber node keys live in Fly secrets and a private backup outside the repo. CI runs gitleaks on
+  every PR (`.github/workflows/secrets.yml`); run `gitleaks detect --source . --redact` locally before pushing.
 - **Identity comes from the session.** Signed-in endpoints use `requireAuth` and `res.locals.email`.
   Never trust an email or user ID from the request body.
 - **Storage writes:** `readData()` → change → `writeData()` must happen with **no `await` in between**.
