@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { notify, statusToast } from './notify'
 import type { FaucetInfo, FiberAsset, MeResponse, OtpSession, Screen, Tx } from './types'
 import { BASE, claimFaucet, getToken, logout, me } from './api'
 import EmailScreen from './components/EmailScreen'
@@ -10,6 +11,8 @@ import ReceiveScreen from './components/ReceiveScreen'
 import SendScreen from './components/SendScreen'
 import TillScreen from './components/TillScreen'
 import PayPage from './components/PayPage'
+import DashboardLayout from './components/DashboardLayout'
+import { TxList } from './components/TxList'
 
 /** <base>pay/<ztr_ID> is the public page for paying a Zitere user. */
 const payMatch = /^pay\/(ztr_[a-z0-9-]+)\/?$/i.exec(
@@ -68,16 +71,21 @@ export default function App() {
   const [otpSession, setOtpSession] = useState<OtpSession | null>(null)
   const [balanceUSD, setBalanceUSD] = useState(0)
   const [fiberId, setFiberId] = useState('')
+  const [email, setEmail] = useState('')
   const [history, setHistory] = useState<Tx[]>([])
   const [asset, setAsset] = useState<FiberAsset | null>(null)
   const [ngnPerUsd, setNgnPerUsd] = useState(1600)
   const [rateIsDemo, setRateIsDemo] = useState(true)
   const [faucet, setFaucet] = useState<FaucetInfo | null>(null)
   const [claiming, setClaiming] = useState(false)
-  const [status, setStatus] = useState('')
+  const setStatus = statusToast
+  /** Receive txs already seen, so only new ones pop a toast. null until the first load. */
+  const seen = useRef<Set<string> | null>(null)
+  /** Newest payment that arrived while the app was open; the Receive card flips to show it. */
+  const [latestIncoming, setLatestIncoming] = useState<Tx | null>(null)
 
   function go(next: Screen) {
-    setStatus('')
+    notify.clear()
     setScreen(next)
   }
 
@@ -88,7 +96,15 @@ export default function App() {
     }
     setBalanceUSD(data.user.balanceUSD)
     setFiberId(data.user.fiberId ?? '')
+    setEmail(data.user.email)
     setHistory(data.history)
+    const incoming = data.history.filter((tx) => tx.type === 'receive' && tx.status === 'success')
+    if (seen.current) {
+      const fresh = incoming.filter((t) => !seen.current!.has(t.id))
+      for (const tx of [...fresh].reverse()) notify.received(tx.amountUSD, tx.counterparty)
+      if (fresh[0]) setLatestIncoming(fresh[0])
+    }
+    seen.current = new Set(incoming.map((tx) => tx.id))
     setAsset(data.asset)
     setNgnPerUsd(data.ngnPerUsd ?? 1600)
     setRateIsDemo(data.rateIsDemo ?? true)
@@ -107,6 +123,18 @@ export default function App() {
       })
   }, [apply])
 
+  // Pick up payments that arrive while the dashboard is open.
+  const signedIn = screen !== 'email' && screen !== 'otp' && screen !== 'loading'
+  // Poll faster while a screen is waiting for money to arrive.
+  const watching = screen === 'receive' || screen === 'till'
+  useEffect(() => {
+    if (!signedIn || payMatch) return
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') void refresh()
+    }, watching ? 4_000 : 15_000)
+    return () => clearInterval(id)
+  }, [signedIn, watching, refresh])
+
   async function getTestDollars() {
     setClaiming(true)
     setStatus('Sending test dollars over Fiber Network...')
@@ -115,7 +143,7 @@ export default function App() {
       if (data.success) {
         setBalanceUSD(data.balanceUSD)
         setFaucet(data.faucet)
-        setStatus(`+$${data.amountUSD.toFixed(2)} received over Fiber Network`)
+        notify.clear()
         void refresh()
       } else {
         setStatus(data.message)
@@ -139,33 +167,53 @@ export default function App() {
       </Card>
     )
 
-  const onWallet = screen === 'wallet'
-  const auth = screen === 'email' || screen === 'otp' || (screen === 'loading' && !getToken())
+  const auth = screen === 'email' || screen === 'otp' || screen === 'loading'
+
+  if (auth)
+    return (
+      <Card tone={screen === 'loading' && getToken() ? 'app' : 'auth'}>
+        {screen === 'loading' && <p className="text-slate-500">Loading...</p>}
+        {screen === 'email' && (
+          <EmailScreen
+            setStatus={setStatus}
+            onSent={(session) => {
+              setOtpSession(session)
+              go('otp')
+            }}
+          />
+        )}
+        {screen === 'otp' && otpSession && (
+          <OtpScreen
+            session={otpSession}
+            onResent={setOtpSession}
+            onChangeEmail={() => go('email')}
+            setStatus={setStatus}
+            onVerified={() => {
+              void refresh()
+              go('wallet')
+            }}
+          />
+        )}
+      </Card>
+    )
+
+  /** Action screens sit in a centred panel inside the dashboard. */
+  const panel = (children: React.ReactNode) => (
+    <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">{children}</div>
+  )
 
   return (
-    <Card compact={onWallet} tone={auth ? 'auth' : 'app'}>
-      {screen === 'loading' && <p className="text-slate-500">Loading...</p>}
-      {screen === 'email' && (
-        <EmailScreen
-          setStatus={setStatus}
-          onSent={(session) => {
-            setOtpSession(session)
-            go('otp')
-          }}
-        />
-      )}
-      {screen === 'otp' && otpSession && (
-        <OtpScreen
-          session={otpSession}
-          onResent={setOtpSession}
-          onChangeEmail={() => go('email')}
-          setStatus={setStatus}
-          onVerified={() => {
-            void refresh()
-            go('wallet')
-          }}
-        />
-      )}
+    <DashboardLayout
+      screen={screen}
+      email={email}
+      ngnPerUsd={ngnPerUsd}
+      rateIsDemo={rateIsDemo}
+      onNavigate={(next) => (next === 'wallet' ? backToWallet() : go(next))}
+      onSignOut={async () => {
+        await logout()
+        go('email')
+      }}
+    >
       {screen === 'wallet' && (
         <WalletScreen
           balanceUSD={balanceUSD}
@@ -183,63 +231,66 @@ export default function App() {
           onReceive={() => go('receive')}
           onSend={() => go('send')}
           onTill={() => go('till')}
-          onSignOut={async () => {
-            await logout()
-            go('email')
-          }}
+          onViewAll={() => go('transactions')}
         />
+      )}
+      {screen === 'transactions' && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <TxList history={history} />
+        </div>
       )}
       {screen === 'add-money' && (
-        <AddMoneyScreen
-          ngnPerUsd={ngnPerUsd}
-          rateIsDemo={rateIsDemo}
-          setStatus={setStatus}
-          onDone={backToWallet}
-          onBack={() => go('wallet')}
-        />
+          <AddMoneyScreen
+            ngnPerUsd={ngnPerUsd}
+            rateIsDemo={rateIsDemo}
+            setStatus={setStatus}
+            onDone={backToWallet}
+            onBack={() => go('wallet')}
+          />
       )}
-      {screen === 'cash-out' && (
-        <CashOutScreen
-          balanceUSD={balanceUSD}
-          ngnPerUsd={ngnPerUsd}
-          rateIsDemo={rateIsDemo}
-          setStatus={setStatus}
-          onDone={backToWallet}
-          onBack={() => go('wallet')}
-        />
-      )}
+      {screen === 'cash-out' &&
+        panel(
+          <CashOutScreen
+            balanceUSD={balanceUSD}
+            ngnPerUsd={ngnPerUsd}
+            rateIsDemo={rateIsDemo}
+            setStatus={setStatus}
+            onDone={backToWallet}
+            onBack={() => go('wallet')}
+          />,
+        )}
       {screen === 'receive' && (
-        <ReceiveScreen
-          fiberId={fiberId}
-          ngnPerUsd={ngnPerUsd}
-          rateIsDemo={rateIsDemo}
-          setStatus={setStatus}
-          onPaid={() => void refresh()}
-          onBack={backToWallet}
-        />
+          <ReceiveScreen
+            fiberId={fiberId}
+            incoming={latestIncoming}
+            ngnPerUsd={ngnPerUsd}
+            rateIsDemo={rateIsDemo}
+            setStatus={setStatus}
+            onPaid={() => void refresh()}
+            onBack={backToWallet}
+          />
       )}
       {screen === 'send' && (
-        <SendScreen
-          balanceUSD={balanceUSD}
-          ngnPerUsd={ngnPerUsd}
-          rateIsDemo={rateIsDemo}
-          setStatus={setStatus}
-          onDone={backToWallet}
-          onBack={() => go('wallet')}
-        />
+          <SendScreen
+            balanceUSD={balanceUSD}
+            fiberId={fiberId}
+            history={history}
+            ngnPerUsd={ngnPerUsd}
+            rateIsDemo={rateIsDemo}
+            setStatus={setStatus}
+            onDone={backToWallet}
+            onBack={() => go('wallet')}
+          />
       )}
-      {screen === 'till' && (
-        <TillScreen
-          fiberId={fiberId}
-          setStatus={setStatus}
-          onPaid={() => void refresh()}
-          onBack={backToWallet}
-        />
-      )}
-
-      {status && (
-        <p className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">{status}</p>
-      )}
-    </Card>
+      {screen === 'till' &&
+        panel(
+          <TillScreen
+            fiberId={fiberId}
+            setStatus={setStatus}
+            onPaid={() => void refresh()}
+            onBack={backToWallet}
+          />,
+        )}
+    </DashboardLayout>
   )
 }

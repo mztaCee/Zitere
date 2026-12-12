@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react'
 import { invoiceStatus } from '../api'
+import { notify } from '../notify'
 import type { InvoiceBoxProps } from '../types'
+
+const STATUS = {
+  open: { label: 'Waiting for payment', className: 'bg-amber-50 text-amber-700 ring-amber-200', dot: 'bg-amber-500 animate-pulse' },
+  paid: { label: 'Paid', className: 'bg-emerald-50 text-emerald-700 ring-emerald-200', dot: 'bg-emerald-500' },
+  expired: { label: 'Expired', className: 'bg-rose-50 text-rose-700 ring-rose-200', dot: 'bg-rose-500' },
+} as const
 
 /** Shows a Fiber invoice to copy, and watches it until it is paid or expires. */
 export default function InvoiceBox({ invoice, onPaid }: InvoiceBoxProps) {
   const [status, setStatus] = useState<'open' | 'paid' | 'expired'>('open')
-  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     if (status !== 'open') return
@@ -21,29 +27,37 @@ export default function InvoiceBox({ invoice, onPaid }: InvoiceBoxProps) {
 
   async function copy() {
     await navigator.clipboard.writeText(invoice.invoice)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
+    notify.copied('Fiber invoice')
   }
 
+  const s = STATUS[status]
+
   return (
-    <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
-      <div className="flex items-center justify-between text-sm">
-        <span className="font-semibold">${invoice.amountUSD.toFixed(2)} to {invoice.fiberId}</span>
-        {status === 'open' && <span className="text-amber-600">Waiting for payment…</span>}
-        {status === 'paid' && <span className="font-semibold text-green-700">Paid ✓</span>}
-        {status === 'expired' && <span className="text-red-600">Expired</span>}
+    <div className="mt-4 rounded-2xl bg-slate-950 p-4 text-white">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-bold tabular-nums">
+          ${invoice.amountUSD.toFixed(2)} <span className="font-normal text-slate-400">to {invoice.fiberId}</span>
+        </span>
+        <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${s.className}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
+          {s.label}
+        </span>
       </div>
-      <p className="mt-2 text-xs text-gray-500">Fiber invoice: pay it from any Fiber Network wallet</p>
-      <textarea
-        readOnly
-        value={invoice.invoice}
-        className="mt-1 h-20 w-full resize-none rounded-lg border border-gray-300 bg-white p-2 font-mono text-xs break-all"
-        onFocus={(e) => e.target.select()}
-      />
-      <button type="button" onClick={copy} className="mt-1 text-sm font-medium text-blue-600">
-        {copied ? 'Copied ✓' : 'Copy invoice'}
+      <p className="mt-3 text-xs text-slate-400">Fiber invoice: pay it from any Fiber Network wallet</p>
+      <button
+        type="button"
+        onClick={() => void copy()}
+        className="mt-1.5 block w-full rounded-xl bg-white/5 p-3 text-left font-mono text-[11px] leading-relaxed text-slate-300 ring-1 ring-white/10 hover:bg-white/10"
+        title="Copy invoice"
+      >
+        <span className="line-clamp-3 break-all">{invoice.invoice}</span>
       </button>
-      <p className="mt-1 text-xs text-gray-400">Expires {new Date(invoice.expiresAt).toLocaleTimeString()}</p>
+      <div className="mt-2 flex items-center justify-between text-xs">
+        <span className="text-slate-500">Expires {new Date(invoice.expiresAt).toLocaleTimeString()}</span>
+        <button type="button" onClick={() => void copy()} className="font-semibold text-emerald-300 hover:text-emerald-200">
+          Copy invoice
+        </button>
+      </div>
     </div>
   )
 }
