@@ -40,6 +40,8 @@ export interface WalletScreenProps {
   onCashOut: () => void
   onReceive: () => void
   onSend: () => void
+  /** Opens merchant till (amount -> QR -> Fiber invoice). */
+  onTill?: () => void
   onSignOut: () => void
   setStatus: SetStatus
 }
@@ -73,7 +75,16 @@ export interface ReceiveScreenProps {
 
 export interface SendScreenProps {
   balanceUSD: number
+  ngnPerUsd?: number
+  rateIsDemo?: boolean
   onDone: (balanceUSD: number) => void
+  onBack: () => void
+  setStatus: SetStatus
+}
+
+export interface TillScreenProps {
+  fiberId: string
+  onPaid: () => void
   onBack: () => void
   setStatus: SetStatus
 }
