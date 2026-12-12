@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { sendOtp, verifyOtp } from '../api'
-import { Button } from './ui'
 import OtpInput from './OtpInput'
 import type { OtpScreenProps } from '../types'
 
@@ -78,50 +77,67 @@ export default function OtpScreen({
   }
 
   return (
-    <form onSubmit={submit} className="-mt-1">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Almost there</p>
-      <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Enter your code</h2>
-      <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
-        We sent a {session.codeLength}-digit code to{' '}
-        <span className="font-medium text-slate-800 break-all">{session.email}</span>.
-        Check spam if it is not in your inbox.
+    <form onSubmit={submit}>
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-emerald-500 text-white shadow-lg shadow-blue-500/25">
+        <svg viewBox="0 0 24 24" width={26} height={26} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2.5" />
+          <path d="m4 7 8 6 8-6" />
+        </svg>
+      </span>
+      <h2 className="mt-5 text-3xl font-extrabold tracking-tight">Check your email</h2>
+      <p className="mt-2 text-sm leading-relaxed text-slate-500">
+        Enter the {session.codeLength}-digit code we sent to
       </p>
-
-      <label className="mt-5 mb-1.5 block text-xs font-medium text-slate-600" htmlFor="zitere-otp">
-        One-time code
-      </label>
-      <OtpInput
-        id="zitere-otp"
-        length={session.codeLength}
-        value={otp}
-        onChange={setOtp}
-        onComplete={verify}
-        disabled={busy}
-        autoFocus
-      />
-
-      <Button type="submit" disabled={busy} className="mt-4 rounded-xl">
-        {busy ? 'Verifying...' : 'Verify and open wallet'}
-      </Button>
-
-      <div className="mt-4 flex items-center justify-between text-sm">
+      <div className="mt-2 flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100">
+        <span className="min-w-0 truncate text-sm font-semibold text-slate-800">{session.email}</span>
         <button
           type="button"
           onClick={onChangeEmail}
           disabled={busy}
-          className="font-medium text-slate-500 hover:text-slate-800 disabled:opacity-50"
+          className="shrink-0 text-xs font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50"
         >
-          Change email
+          Change
         </button>
+      </div>
+
+      <div className="mt-6">
+        <OtpInput
+          id="zitere-otp"
+          length={session.codeLength}
+          value={otp}
+          onChange={setOtp}
+          onComplete={verify}
+          disabled={busy}
+          autoFocus
+        />
+      </div>
+
+      <button
+        type="submit"
+        disabled={busy || otp.length !== session.codeLength}
+        className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 px-5 py-4 text-base font-bold text-white shadow-lg shadow-slate-900/20 transition-all hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none"
+      >
+        {busy ? (
+          <>
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-400 border-t-white" />
+            Verifying...
+          </>
+        ) : (
+          'Verify code'
+        )}
+      </button>
+
+      <p className="mt-5 text-center text-sm text-slate-500">
+        Didn't get it? Check spam, or{' '}
         <button
           type="button"
           onClick={resend}
           disabled={busy || secondsLeft > 0}
-          className="font-medium text-blue-600 hover:text-blue-700 disabled:text-slate-400"
+          className="font-semibold text-blue-600 hover:text-blue-700 disabled:font-medium disabled:text-slate-400"
         >
-          {secondsLeft > 0 ? `Resend in ${secondsLeft}s` : 'Resend code'}
+          {secondsLeft > 0 ? `resend in ${secondsLeft}s` : 'resend the code'}
         </button>
-      </div>
+      </p>
     </form>
   )
 }

@@ -19,14 +19,8 @@ export default function ProfileSetupScreen({ user, email, onDone, onSignOut, set
 
   return (
     <div>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-100">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-        Email verified · last step
-      </span>
-      <h2 className="mt-3 text-xl font-semibold tracking-tight text-slate-900">Set up your profile</h2>
-      <p className="mt-1 text-sm leading-relaxed text-slate-500">
-        Your name shows on payment requests. Your username is how people find you on Zitere.
-      </p>
+      <h2 className="text-3xl font-extrabold tracking-tight">Make it yours</h2>
+      <p className="mt-2 text-sm text-slate-500">How people will see you on Zitere.</p>
 
       {/* Live preview */}
       <div className="relative mt-5 overflow-hidden rounded-2xl bg-slate-950 p-4 text-white">
