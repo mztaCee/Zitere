@@ -30,6 +30,9 @@ const NAV: NavItem[] = [
   { screen: 'settings', label: 'Settings', icon: SettingsIcon },
 ]
 
+/** Sidebar skips these: the dashboard already has Send / Receive / Cash out action buttons. */
+const SIDEBAR_HIDDEN: Screen[] = ['send', 'receive', 'cash-out']
+
 /** Five main destinations for the phone bottom bar. */
 const MOBILE_NAV: Screen[] = ['wallet', 'send', 'add-money', 'receive', 'transactions']
 
@@ -80,7 +83,7 @@ export default function DashboardLayout({
 
         <p className="px-8 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Menu</p>
         <nav className="flex-1 space-y-1 overflow-y-auto px-4">
-          {NAV.map(({ screen: target, label, icon: Icon }) => {
+          {NAV.filter((n) => !SIDEBAR_HIDDEN.includes(n.screen)).map(({ screen: target, label, icon: Icon }) => {
             const active = screen === target
             return (
               <button
