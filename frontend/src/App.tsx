@@ -14,6 +14,7 @@ import ProfileSetupScreen from './components/ProfileSetupScreen'
 import SettingsScreen from './components/SettingsScreen'
 import PayPage from './components/PayPage'
 import DashboardLayout from './components/DashboardLayout'
+import AuthShell from './components/AuthShell'
 import { TxList } from './components/TxList'
 
 /** <base>pay/<ztr_ID> is the public page for paying a Zitere user. */
@@ -188,10 +189,16 @@ export default function App() {
     go('email')
   }
 
+  if (screen === 'loading')
+    return (
+      <Card>
+        <p className="text-slate-500">Loading...</p>
+      </Card>
+    )
+
   if (auth)
     return (
-      <Card tone={screen === 'loading' && getToken() ? 'app' : 'auth'}>
-        {screen === 'loading' && <p className="text-slate-500">Loading...</p>}
+      <AuthShell step={screen === 'email' ? 0 : screen === 'otp' ? 1 : 2}>
         {screen === 'email' && (
           <EmailScreen
             setStatus={setStatus}
@@ -223,7 +230,7 @@ export default function App() {
             }}
           />
         )}
-      </Card>
+      </AuthShell>
     )
 
   return (
