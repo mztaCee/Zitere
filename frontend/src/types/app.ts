@@ -4,6 +4,7 @@ export type Screen =
   | 'email'
   | 'otp'
   | 'wallet'
+  | 'transactions'
   | 'add-money'
   | 'cash-out'
   | 'receive'

@@ -26,7 +26,8 @@ Working local demo with the full user flow, plus a live Fiber Network node on te
 | Balance persistence  | Real       | Saved in SQLite (`backend/data.sqlite`) |
 | Fiber node           | Real (testnet) | Live on Fly.io; status via `/api/fiber/status` |
 | Fiber identity       | Demo       | Per-user `ztr_` ID generated locally |
-| OPay payment         | Mocked     | Simulated delay + success |
+| NGN / USD rate       | Real       | `backend/src/rate.ts`: ExchangeRate-API open access, fawazahmed0 currency-api as backup, every 30 min; fixed 1,600 fallback |
+| OPay payment         | Mocked     | Simulated delay + success, at the live rate |
 | Fiber channels       | Real (testnet) | CKB + cWBTC channels with public node `bottle`; test payments succeeded. Not yet used by the app screens |
 | Cash out             | Mocked     | Balance saved via `/api/cash-out`; no real bank payout |
 

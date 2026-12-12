@@ -7,6 +7,7 @@ import { startInvoiceWatcher } from './fiber/payments.js';
 import { otpProvider } from './otp/index.js';
 import { MessageCentralOtpProvider } from './otp/messagecentral.js';
 import { api } from './routes.js';
+import { startRateFeed } from './rate.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -41,6 +42,7 @@ if (fs.existsSync(FRONTEND_DIST)) {
 }
 
 app.listen(PORT, () => {
+  startRateFeed();
   console.log(`Zitere API running at http://localhost:${PORT}`);
   if (otpProvider instanceof MessageCentralOtpProvider) {
     console.log('OTP: sending real email codes via Message Central');
