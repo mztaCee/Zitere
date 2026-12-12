@@ -197,11 +197,6 @@ export default function App() {
       </Card>
     )
 
-  /** Action screens sit in a centred panel inside the dashboard. */
-  const panel = (children: React.ReactNode) => (
-    <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">{children}</div>
-  )
-
   return (
     <DashboardLayout
       screen={screen}
@@ -248,8 +243,7 @@ export default function App() {
             onBack={() => go('wallet')}
           />
       )}
-      {screen === 'cash-out' &&
-        panel(
+      {screen === 'cash-out' && (
           <CashOutScreen
             balanceUSD={balanceUSD}
             ngnPerUsd={ngnPerUsd}
@@ -257,8 +251,8 @@ export default function App() {
             setStatus={setStatus}
             onDone={backToWallet}
             onBack={() => go('wallet')}
-          />,
-        )}
+          />
+      )}
       {screen === 'receive' && (
           <ReceiveScreen
             fiberId={fiberId}
@@ -282,15 +276,14 @@ export default function App() {
             onBack={() => go('wallet')}
           />
       )}
-      {screen === 'till' &&
-        panel(
+      {screen === 'till' && (
           <TillScreen
             fiberId={fiberId}
             setStatus={setStatus}
             onPaid={() => void refresh()}
             onBack={backToWallet}
-          />,
-        )}
+          />
+      )}
     </DashboardLayout>
   )
 }
