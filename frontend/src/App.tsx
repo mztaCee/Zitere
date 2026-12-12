@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { notify, statusToast } from './notify'
-import type { FaucetInfo, FiberAsset, MeResponse, OtpSession, Screen, Tx } from './types'
+import type { FaucetInfo, FiberAsset, MeResponse, OtpSession, Screen, Tx, User } from './types'
 import { BASE, claimFaucet, getToken, logout, me } from './api'
 import EmailScreen from './components/EmailScreen'
 import OtpScreen from './components/OtpScreen'
@@ -10,6 +10,8 @@ import CashOutScreen from './components/CashOutScreen'
 import ReceiveScreen from './components/ReceiveScreen'
 import SendScreen from './components/SendScreen'
 import TillScreen from './components/TillScreen'
+import ProfileSetupScreen from './components/ProfileSetupScreen'
+import SettingsScreen from './components/SettingsScreen'
 import PayPage from './components/PayPage'
 import DashboardLayout from './components/DashboardLayout'
 import { TxList } from './components/TxList'
@@ -72,6 +74,7 @@ export default function App() {
   const [balanceUSD, setBalanceUSD] = useState(0)
   const [fiberId, setFiberId] = useState('')
   const [email, setEmail] = useState('')
+  const [user, setUser] = useState<User | null>(null)
   const [history, setHistory] = useState<Tx[]>([])
   const [asset, setAsset] = useState<FiberAsset | null>(null)
   const [ngnPerUsd, setNgnPerUsd] = useState(1600)
@@ -97,6 +100,7 @@ export default function App() {
     setBalanceUSD(data.user.balanceUSD)
     setFiberId(data.user.fiberId ?? '')
     setEmail(data.user.email)
+    setUser(data.user)
     setHistory(data.history)
     const incoming = data.history.filter((tx) => tx.type === 'receive' && tx.status === 'success')
     if (seen.current) {
@@ -114,17 +118,26 @@ export default function App() {
 
   const refresh = useCallback(() => me().catch(() => null).then(apply), [apply])
 
+  /** Loads the account, then opens the wallet, or the profile setup if the user has no name yet. */
+  const enter = useCallback(
+    () =>
+      me()
+        .catch(() => null)
+        .then((data) => {
+          if (!apply(data) || !data?.success) return
+          notify.clear()
+          setScreen(data.user.fullName && data.user.username ? 'wallet' : 'setup')
+        }),
+    [apply],
+  )
+
   useEffect(() => {
     if (payMatch || !getToken()) return
-    me()
-      .catch(() => null)
-      .then((data) => {
-        if (apply(data)) setScreen('wallet')
-      })
-  }, [apply])
+    void enter()
+  }, [enter])
 
   // Pick up payments that arrive while the dashboard is open.
-  const signedIn = screen !== 'email' && screen !== 'otp' && screen !== 'loading'
+  const signedIn = screen !== 'email' && screen !== 'otp' && screen !== 'loading' && screen !== 'setup'
   // Poll faster while a screen is waiting for money to arrive.
   const watching = screen === 'receive' || screen === 'till'
   useEffect(() => {
@@ -167,7 +180,13 @@ export default function App() {
       </Card>
     )
 
-  const auth = screen === 'email' || screen === 'otp' || screen === 'loading'
+  const auth = screen === 'email' || screen === 'otp' || screen === 'loading' || screen === 'setup'
+
+  async function signOut() {
+    await logout()
+    setUser(null)
+    go('email')
+  }
 
   if (auth)
     return (
@@ -188,9 +207,19 @@ export default function App() {
             onResent={setOtpSession}
             onChangeEmail={() => go('email')}
             setStatus={setStatus}
-            onVerified={() => {
-              void refresh()
-              go('wallet')
+            onVerified={() => void enter()}
+          />
+        )}
+        {screen === 'setup' && (
+          <ProfileSetupScreen
+            user={user}
+            email={email}
+            setStatus={setStatus}
+            onSignOut={() => void signOut()}
+            onDone={(saved) => {
+              setUser(saved)
+              notify.success(`Welcome, ${saved.fullName?.split(' ')[0] ?? ''}`, `You're @${saved.username} on Zitere`)
+              setScreen('wallet')
             }}
           />
         )}
@@ -201,13 +230,12 @@ export default function App() {
     <DashboardLayout
       screen={screen}
       email={email}
+      user={user}
+      fiberId={fiberId}
       ngnPerUsd={ngnPerUsd}
       rateIsDemo={rateIsDemo}
       onNavigate={(next) => (next === 'wallet' ? backToWallet() : go(next))}
-      onSignOut={async () => {
-        await logout()
-        go('email')
-      }}
+      onSignOut={() => void signOut()}
     >
       {screen === 'wallet' && (
         <WalletScreen
@@ -283,6 +311,20 @@ export default function App() {
             onPaid={() => void refresh()}
             onBack={backToWallet}
           />
+      )}
+      {screen === 'settings' && (
+        <SettingsScreen
+          user={user}
+          email={email}
+          fiberId={fiberId}
+          asset={asset}
+          ngnPerUsd={ngnPerUsd}
+          rateIsDemo={rateIsDemo}
+          setStatus={setStatus}
+          onSaved={setUser}
+          onSignOut={() => void signOut()}
+          onBack={backToWallet}
+        />
       )}
     </DashboardLayout>
   )

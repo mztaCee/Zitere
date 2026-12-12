@@ -10,6 +10,8 @@ export type Screen =
   | 'receive'
   | 'send'
   | 'till'
+  | 'setup'
+  | 'settings'
 
 /** Sets the status line under the card. Pass '' to clear it. */
 export type SetStatus = (message: string) => void

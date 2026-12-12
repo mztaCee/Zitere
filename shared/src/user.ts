@@ -8,6 +8,10 @@ export interface User {
    * Zitere's Fiber node for an invoice credited to this user. Created on first verification.
    */
   fiberId?: string;
+  /** Full name, e.g. "Ada Obi". Asked once after the first sign-in, editable in Settings. */
+  fullName?: string;
+  /** Unique handle shown as @username: 3-20 lowercase letters, digits or underscores. */
+  username?: string;
 }
 
 export type TxType = 'add-money' | 'cash-out' | 'send' | 'receive';

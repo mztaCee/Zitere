@@ -8,7 +8,7 @@ import type { SendScreenProps, Tx } from '../types'
 
 type Mode = 'id' | 'invoice'
 /** Answer for one ID from the server; the shown state is derived from it during render. */
-type Checked = { id: string; found: boolean | null }
+type Checked = { id: string; found: boolean | null; name?: string; username?: string }
 
 const QUICK_USD = [1, 5, 10, 20]
 const ID_BODY = /^[a-z0-9-]{4,40}$/i
@@ -71,7 +71,15 @@ export default function SendScreen({
     let live = true
     const t = setTimeout(() => {
       payProfile(recipient)
-        .then((r) => live && setChecked({ id: recipient, found: r.success }))
+        .then(
+          (r) =>
+            live &&
+            setChecked(
+              r.success
+                ? { id: recipient, found: true, name: r.fullName, username: r.username }
+                : { id: recipient, found: false },
+            ),
+        )
         .catch(() => live && setChecked({ id: recipient, found: null }))
     }, 350)
     return () => {
@@ -216,7 +224,7 @@ export default function SendScreen({
                   {lookup.state === 'checking' ? (
                     <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" />
                   ) : idReady ? (
-                    <span className="text-emerald-600">Found ✓</span>
+                    <span className="inline-block max-w-40 truncate align-middle text-emerald-600">{checked.name ? `${checked.name} ✓` : 'Found ✓'}</span>
                   ) : lookup.state === 'missing' ? (
                     <span className="text-rose-600">Not found</span>
                   ) : null}
@@ -228,7 +236,7 @@ export default function SendScreen({
                   : lookup.state === 'missing'
                     ? 'No Zitere user has this ID on this server. Check it, or ask them for a Fiber invoice instead.'
                     : idReady
-                      ? 'Zitere user found. Money arrives instantly with no fee.'
+                      ? `${checked.name ? `Sending to ${checked.name}${checked.username ? ` (@${checked.username})` : ''}.` : 'Zitere user found.'} Money arrives instantly with no fee.`
                       : 'Their Zitere ID, with or without ztr_.'}
               </p>
 

@@ -80,12 +80,18 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS history_email_seq ON history(email, seq DESC);
 `);
 
+// Databases created before profiles (full name + username).
+const userColumns = db.prepare('PRAGMA table_info(users)').all() as unknown as { name: string }[];
+if (!userColumns.some((c) => c.name === 'full_name')) db.exec('ALTER TABLE users ADD COLUMN full_name TEXT');
+if (!userColumns.some((c) => c.name === 'username')) db.exec('ALTER TABLE users ADD COLUMN username TEXT');
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_username ON users(username) WHERE username IS NOT NULL');
+
 // Databases created before invoices had a label column.
 const invoiceColumns = db.prepare('PRAGMA table_info(invoices)').all() as unknown as { name: string }[];
 if (!invoiceColumns.some((c) => c.name === 'label')) db.exec('ALTER TABLE invoices ADD COLUMN label TEXT');
 
 const insertUser = db.prepare(
-  'INSERT INTO users (email, balance_cents, created_at, fiber_id) VALUES (?, ?, ?, ?)',
+  'INSERT INTO users (email, balance_cents, created_at, fiber_id, full_name, username) VALUES (?, ?, ?, ?, ?, ?)',
 );
 const insertSession = db.prepare('INSERT INTO sessions (token_hash, email, expires_at) VALUES (?, ?, ?)');
 const insertInvoice = db.prepare(
@@ -126,6 +132,8 @@ interface UserRow {
   balance_cents: number;
   created_at: string;
   fiber_id: string | null;
+  full_name: string | null;
+  username: string | null;
 }
 interface SessionRow {
   token_hash: string;
@@ -166,22 +174,30 @@ function rows<T>(sql: string): T[] {
   return db.prepare(sql).all() as unknown as T[];
 }
 
-export function readData(): Data {
+function readUsers(): Data['users'] {
   const users: Data['users'] = {};
-  for (const row of rows<UserRow>('SELECT email, balance_cents, created_at, fiber_id FROM users')) {
+  for (const row of rows<UserRow>('SELECT email, balance_cents, created_at, fiber_id, full_name, username FROM users')) {
     users[row.email] = {
       email: row.email,
       balanceUSD: dollars(row.balance_cents),
       createdAt: row.created_at,
       ...(row.fiber_id ? { fiberId: row.fiber_id } : {}),
+      ...(row.full_name ? { fullName: row.full_name } : {}),
+      ...(row.username ? { username: row.username } : {}),
     };
   }
+  return users;
+}
 
+function readSessions(): Data['sessions'] {
   const sessions: Data['sessions'] = {};
   for (const row of rows<SessionRow>('SELECT token_hash, email, expires_at FROM sessions')) {
     sessions[row.token_hash] = { email: row.email, expiresAt: row.expires_at };
   }
+  return sessions;
+}
 
+function readInvoices(): Data['invoices'] {
   const invoices: Data['invoices'] = {};
   for (const row of rows<InvoiceRow>(
     'SELECT payment_hash, email, fiber_id, amount_cents, invoice, created_at, expires_at, status, tx_id, label FROM invoices',
@@ -198,7 +214,10 @@ export function readData(): Data {
       ...(row.label ? { label: row.label } : {}),
     };
   }
+  return invoices;
+}
 
+function readHistory(): Data['history'] {
   const history: Data['history'] = {};
   for (const row of rows<HistoryRow>(
     `SELECT id, email, seq, type, amount_cents, status, created_at, counterparty, payment_hash, on_fiber, note
@@ -217,8 +236,16 @@ export function readData(): Data {
     };
     (history[row.email] ??= []).push(tx);
   }
+  return history;
+}
 
-  return { users, sessions, invoices, history };
+export function readData(): Data {
+  return {
+    users: readUsers(),
+    sessions: readSessions(),
+    invoices: readInvoices(),
+    history: readHistory(),
+  };
 }
 
 export function writeData(data: Data): void {
@@ -234,7 +261,7 @@ export function writeData(data: Data): void {
     db.exec('DELETE FROM users');
 
     for (const [email, user] of Object.entries(data.users)) {
-      insertUser.run(email, cents(user.balanceUSD), user.createdAt, str(user.fiberId));
+      insertUser.run(email, cents(user.balanceUSD), user.createdAt, str(user.fiberId), str(user.fullName), str(user.username));
     }
     for (const [tokenHash, session] of Object.entries(data.sessions)) {
       insertSession.run(tokenHash, session.email, session.expiresAt);
@@ -280,12 +307,19 @@ export function writeData(data: Data): void {
 /** Adds a history entry for a user (newest first) and returns it. */
 export function addTx(data: Data, email: string, tx: Omit<Tx, 'id' | 'createdAt'>): Tx {
   const entry: Tx = { id: randomUUID(), createdAt: new Date().toISOString(), ...tx };
-  (data.history[email] ??= []).unshift(entry);
+  const history = data.history[email] ??= [];
+  history.unshift(entry);
   return entry;
 }
 
 export function findTx(data: Data, email: string, id: string): Tx | undefined {
   return data.history[email]?.find((t) => t.id === id);
+}
+
+/** Finds the user with a username (stored lower-case). */
+export function findByUsername(data: Data, username: string) {
+  const name = username.toLowerCase();
+  return Object.values(data.users).find((u) => u.username === name);
 }
 
 /** Finds the user that owns a ztr_ identity. */
