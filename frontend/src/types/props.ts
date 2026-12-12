@@ -42,7 +42,8 @@ export interface WalletScreenProps {
   onSend: () => void
   /** Opens merchant till (amount -> QR -> Fiber invoice). */
   onTill?: () => void
-  onSignOut: () => void
+  /** Opens the full transactions page. */
+  onViewAll: () => void
   setStatus: SetStatus
 }
 
@@ -65,6 +66,8 @@ export interface CashOutScreenProps {
 
 export interface ReceiveScreenProps {
   fiberId: string
+  /** Newest incoming payment seen by the app; a new one flips the card to show it. */
+  incoming?: Tx | null
   ngnPerUsd: number
   rateIsDemo: boolean
   /** Called when the invoice is paid, to reload balance and history. */
@@ -75,6 +78,10 @@ export interface ReceiveScreenProps {
 
 export interface SendScreenProps {
   balanceUSD: number
+  /** The sender's own ztr_ ID, to stop self-sends and draw the preview. */
+  fiberId?: string
+  /** Used for the recent-recipient chips. */
+  history?: Tx[]
   ngnPerUsd?: number
   rateIsDemo?: boolean
   onDone: (balanceUSD: number) => void

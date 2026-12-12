@@ -3,6 +3,7 @@ import { cashOut, sleep } from '../api'
 import Receipt from './Receipt'
 import { Button, Input } from './ui'
 import type { CashOutScreenProps } from '../types'
+import { notify } from '../notify'
 
 function formatNgn(n: number) {
   return 'NGN ' + Math.round(n).toLocaleString('en-NG')
@@ -43,7 +44,7 @@ export default function CashOutScreen({
     try {
       const data = await cashOut(value)
       if (data.success) {
-        setStatus('')
+        notify.sent(data.removedUSD, `your bank (NGN ${data.amountNGN.toLocaleString('en-NG')})`)
         setReceipt({
           balanceUSD: data.balanceUSD,
           removedUSD: data.removedUSD,
@@ -84,8 +85,8 @@ export default function CashOutScreen({
       <p className="mt-1 text-sm text-gray-500">Available: ${balanceUSD.toFixed(2)}</p>
 
       <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
-        {rateIsDemo ? 'Demo rate' : 'Rate'}: <strong>NGN {ngnPerUsd.toLocaleString('en-NG')} = $1</strong>
-        {rateIsDemo && ' - Bank / OPay payout is simulated'}
+        {rateIsDemo ? 'Fallback rate' : 'Live rate'}: <strong>NGN {ngnPerUsd.toLocaleString('en-NG')} = $1</strong>
+        {' - Bank / OPay payout is simulated'}
       </p>
 
       <Input

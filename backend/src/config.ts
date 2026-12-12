@@ -16,7 +16,7 @@ export const PORT = Number(process.env.PORT) || 3000;
 export const DATA_FILE = process.env.DATA_FILE || path.resolve(here, '../data.json');
 export const FRONTEND_DIST = path.resolve(here, '../../frontend/dist');
 
-// Fixed demo rate until a live NGN/USD feed is wired in.
+// Fallback rate, used only until a live NGN/USD feed answers (see rate.ts).
 export const NGN_PER_USD = 1600;
 
 export const OTP = {

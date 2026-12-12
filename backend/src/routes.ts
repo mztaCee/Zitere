@@ -11,7 +11,8 @@ import type {
   User,
 } from '@zitere/shared';
 import { bearer, createSession, deleteSession, requireAuth } from './auth.js';
-import { NGN_PER_USD, OTP, fiberEnabled } from './config.js';
+import { OTP, fiberEnabled } from './config.js';
+import { currentRate, type NgnRate } from './rate.js';
 import { getFiberStatus } from './fiber/index.js';
 import { asset, createUserInvoice, parseInvoice, payInvoice } from './fiber/payments.js';
 import { claimTestDollars, faucetInfo } from './fiber/faucet.js';
@@ -40,6 +41,16 @@ function newFiberId(data: { users: Record<string, User> }): string {
 
 const FIBER_ID = /^ztr_[a-z0-9-]{4,40}$/i;
 
+/**
+ * People often paste an ID without its prefix ("fbcs93t3"). A short bare token can't be a
+ * Fiber invoice (those are hundreds of characters), so treat it as a ztr_ ID.
+ */
+function normaliseRecipient(raw: string): string {
+  const to = raw.trim();
+  if (/^[a-z0-9-]{4,40}$/i.test(to)) return `ztr_${to.toLowerCase()}`;
+  return FIBER_ID.test(to) ? to.toLowerCase() : to;
+}
+
 export const api = Router();
 
 api.get('/health', (_req, res: Response<HealthResponse>) => {
@@ -62,6 +73,18 @@ api.get('/fiber/status', async (_req, res: Response<FiberStatusResponse>) => {
 
 /** email → time of last send, for the resend cooldown. */
 const lastSent = new Map<string, number>();
+
+/** Rate fields every money response carries. */
+function rateFields(rate: NgnRate = currentRate()) {
+  return {
+    ngnPerUsd: rate.ngnPerUsd,
+    rateIsDemo: !rate.live,
+    rateSource: rate.source,
+    rateUpdatedAt: rate.updatedAt,
+  };
+}
+
+const rateLabel = (rate: NgnRate) => (rate.live ? `${rate.source} rate` : 'fallback rate');
 
 api.post('/send-otp', async (req: ApiRequest<'/api/send-otp'>, res: ApiResponse<'/api/send-otp'>) => {
   const email = typeof req.body.email === 'string' ? normaliseEmail(req.body.email) : null;
@@ -141,8 +164,7 @@ api.get('/me', requireAuth, (_req, res: Response<MeResponse, { email: string }>)
     user,
     history: (data.history[user.email] ?? []).slice(0, 50),
     asset: asset(),
-    ngnPerUsd: NGN_PER_USD,
-    rateIsDemo: true,
+    ...rateFields(),
     faucet: faucetInfo(user.email),
   });
 });
@@ -164,7 +186,8 @@ api.post('/add-money', requireAuth, (req: ApiRequest<'/api/add-money'>, res: Aut
     return;
   }
 
-  const addedUSD = Math.round((amount / NGN_PER_USD) * 100) / 100;
+  const rate = currentRate();
+  const addedUSD = Math.round((amount / rate.ngnPerUsd) * 100) / 100;
   if (addedUSD <= 0 || addedUSD > MAX_USD) {
     res.json({ success: false, message: `Amount must convert to at most $${MAX_USD}` });
     return;
@@ -183,7 +206,7 @@ api.post('/add-money', requireAuth, (req: ApiRequest<'/api/add-money'>, res: Aut
     amountUSD: addedUSD,
     status: 'success',
     counterparty: 'OPay',
-    note: `NGN ${amount.toLocaleString('en-NG')} at NGN ${NGN_PER_USD.toLocaleString('en-NG')}/$ (demo rate, simulated OPay)`,
+    note: `NGN ${amount.toLocaleString('en-NG')} at NGN ${rate.ngnPerUsd.toLocaleString('en-NG')}/$ (${rateLabel(rate)}, simulated OPay)`,
   });
   writeData(data);
 
@@ -192,8 +215,7 @@ api.post('/add-money', requireAuth, (req: ApiRequest<'/api/add-money'>, res: Aut
     balanceUSD: user.balanceUSD,
     addedUSD,
     amountNGN: amount,
-    ngnPerUsd: NGN_PER_USD,
-    rateIsDemo: true,
+    ...rateFields(rate),
   });
 });
 
@@ -219,14 +241,15 @@ api.post('/cash-out', requireAuth, (req: ApiRequest<'/api/cash-out'>, res: Authe
     return;
   }
 
-  const amountNGN = Math.round(amount * NGN_PER_USD);
+  const rate = currentRate();
+  const amountNGN = Math.round(amount * rate.ngnPerUsd);
   user.balanceUSD = Math.round((user.balanceUSD - amount) * 100) / 100;
   addTx(data, email, {
     type: 'cash-out',
     amountUSD: amount,
     status: 'success',
     counterparty: 'Bank / OPay',
-    note: `NGN ${amountNGN.toLocaleString('en-NG')} at NGN ${NGN_PER_USD.toLocaleString('en-NG')}/$ (demo rate, simulated payout)`,
+    note: `NGN ${amountNGN.toLocaleString('en-NG')} at NGN ${rate.ngnPerUsd.toLocaleString('en-NG')}/$ (${rateLabel(rate)}, simulated payout)`,
   });
   writeData(data);
 
@@ -235,8 +258,7 @@ api.post('/cash-out', requireAuth, (req: ApiRequest<'/api/cash-out'>, res: Authe
     balanceUSD: user.balanceUSD,
     removedUSD: amount,
     amountNGN,
-    ngnPerUsd: NGN_PER_USD,
-    rateIsDemo: true,
+    ...rateFields(rate),
   });
 });
 
@@ -345,7 +367,7 @@ api.post(
  */
 api.post('/send', requireAuth, async (req: ApiRequest<'/api/send'>, res: AuthedResponse<'/api/send'>) => {
   const email = res.locals.email;
-  const to = typeof req.body.to === 'string' ? req.body.to.trim() : '';
+  const to = normaliseRecipient(typeof req.body.to === 'string' ? req.body.to : '');
   if (!to) {
     res.json({ success: false, message: 'Paste a Fiber invoice or a ztr_ ID' });
     return;
@@ -362,7 +384,7 @@ api.post('/send', requireAuth, async (req: ApiRequest<'/api/send'>, res: AuthedR
     const from = data.users[email];
     const recipient = findByFiberId(data, to);
     if (!from || !recipient) {
-      res.json({ success: false, message: 'No Zitere user with that ID' });
+      res.json({ success: false, message: `No Zitere user with the ID ${to}` });
       return;
     }
     if (recipient.email === email) {

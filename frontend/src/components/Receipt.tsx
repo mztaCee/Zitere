@@ -12,9 +12,14 @@ export interface ReceiptProps {
   onDone: () => void
 }
 
-function formatNgn(n: number) {
-  return 'NGN ' + Math.round(n).toLocaleString('en-NG')
-}
+const SPARKS = [
+  'left-[8%] top-[18%] bg-emerald-400',
+  'left-[20%] top-[62%] bg-blue-400',
+  'right-[10%] top-[22%] bg-amber-400',
+  'right-[22%] top-[66%] bg-fuchsia-400',
+  'left-[34%] top-[6%] bg-sky-400',
+  'right-[34%] top-[8%] bg-emerald-300',
+]
 
 /** Success receipt after a money movement. */
 export default function Receipt({
@@ -23,55 +28,72 @@ export default function Receipt({
   direction,
   amountNGN,
   rateLine,
-  feeLine = 'No fee - Fiber settlement',
+  feeLine = '$0.00 · Fiber settlement',
   rows = [],
   paymentHash,
   onDone,
 }: ReceiptProps) {
-  const sign = direction === 'in' ? '+' : '-'
-  const amountColor = direction === 'in' ? 'text-green-700' : 'text-gray-900'
+  const incoming = direction === 'in'
 
   return (
     <div className="text-center">
-      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-2xl text-green-700">
-        OK
+      <div className="relative mx-auto h-28">
+        {SPARKS.map((c, i) => (
+          <span
+            key={c}
+            className={`absolute h-2 w-2 animate-ping rounded-full opacity-70 ${c}`}
+            style={{ animationDelay: `${i * 140}ms`, animationDuration: '1.6s', animationIterationCount: 2 }}
+          />
+        ))}
+        <span className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-emerald-400/20 [animation-iteration-count:1]" />
+        <span
+          className={`absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-3xl bg-gradient-to-br text-white shadow-2xl ${
+            incoming ? 'from-emerald-400 to-emerald-600 shadow-emerald-500/40' : 'from-blue-500 to-indigo-600 shadow-blue-500/40'
+          }`}
+        >
+          <svg viewBox="0 0 24 24" width={40} height={40} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m5 12.5 4.5 4.5L19 7.5" className="[stroke-dasharray:24] [stroke-dashoffset:24] animate-[draw_.5s_.15s_ease-out_forwards]" />
+          </svg>
+        </span>
       </div>
-      <p className="text-sm font-medium text-gray-500">{title}</p>
-      <p className={`mt-1 text-3xl font-bold ${amountColor}`}>
-        {sign}${amountUSD.toFixed(2)}
+
+      <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-slate-400">{title}</p>
+      <p className={`mt-1 text-5xl font-extrabold tabular-nums tracking-tight ${incoming ? 'text-emerald-600' : 'text-slate-900'}`}>
+        {incoming ? '+' : '-'}${amountUSD.toFixed(2)}
       </p>
       {amountNGN != null && (
-        <p className="mt-0.5 text-sm text-gray-500">approx {formatNgn(amountNGN)}</p>
+        <p className="mt-1 text-sm text-slate-500">≈ ₦{Math.round(amountNGN).toLocaleString('en-NG')}</p>
       )}
 
-      <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50 p-3 text-left text-sm">
+      <div className="relative mt-6 rounded-2xl bg-slate-50 p-4 text-left text-sm ring-1 ring-slate-100">
+        <span className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-slate-50 ring-1 ring-slate-100 [clip-path:polygon(0_0,100%_0,0_100%)]" />
         {rateLine && (
-          <div className="flex justify-between gap-2 border-b border-gray-100 py-1.5">
-            <span className="text-gray-500">Rate</span>
-            <span className="font-medium text-gray-800">{rateLine}</span>
+          <div className="flex justify-between gap-2 py-1.5">
+            <span className="text-slate-500">Rate</span>
+            <span className="font-semibold text-slate-800">{rateLine}</span>
           </div>
         )}
-        <div className="flex justify-between gap-2 border-b border-gray-100 py-1.5">
-          <span className="text-gray-500">Fee</span>
-          <span className="font-medium text-gray-800">{feeLine}</span>
+        <div className="flex justify-between gap-2 py-1.5">
+          <span className="text-slate-500">Fee</span>
+          <span className="font-semibold text-emerald-600">{feeLine}</span>
         </div>
         {rows.map((row) => (
-          <div key={row.label} className="flex justify-between gap-2 border-b border-gray-100 py-1.5 last:border-0">
-            <span className="shrink-0 text-gray-500">{row.label}</span>
-            <span className="truncate text-right font-medium text-gray-800" title={row.value}>
+          <div key={row.label} className="flex justify-between gap-2 py-1.5">
+            <span className="shrink-0 text-slate-500">{row.label}</span>
+            <span className="truncate text-right font-semibold text-slate-800" title={row.value}>
               {row.value}
             </span>
           </div>
         ))}
         {paymentHash && (
-          <div className="border-t border-gray-100 pt-2">
-            <p className="text-xs text-gray-500">Fiber payment hash</p>
-            <p className="mt-0.5 break-all font-mono text-[10px] text-gray-600">{paymentHash}</p>
+          <div className="mt-1 border-t border-dashed border-slate-200 pt-2">
+            <p className="text-xs text-slate-500">Fiber payment hash</p>
+            <p className="mt-0.5 break-all font-mono text-[10px] text-slate-600">{paymentHash}</p>
           </div>
         )}
       </div>
 
-      <Button type="button" onClick={onDone} className="mt-4">
+      <Button type="button" onClick={onDone} className="mt-5 rounded-2xl bg-slate-950 py-4 font-bold hover:bg-slate-800">
         Done
       </Button>
     </div>

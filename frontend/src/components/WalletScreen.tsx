@@ -1,139 +1,142 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { payLink } from '../api'
-import type { Tx, WalletScreenProps } from '../types'
+import { notify } from '../notify'
+import type { WalletScreenProps } from '../types'
+import BalanceTrend from './BalanceTrend'
+import { TxList } from './TxList'
+import {
+  BankIcon,
+  BoltIcon,
+  ChevronRightIcon,
+  CopyIcon,
+  EyeIcon,
+  EyeOffIcon,
+  GiftIcon,
+  LinkIcon,
+  PlusIcon,
+  QrIcon,
+  ReceiveIcon,
+  SendIcon,
+  ShieldIcon,
+} from './icons'
 
-const LABEL: Record<Tx['type'], string> = {
-  'add-money': 'Added from OPay',
-  'cash-out': 'Cashed out',
-  send: 'Sent',
-  receive: 'Received',
-}
+const HIDE_KEY = 'zitere.hideBalance'
+const MASK = '******'
 
-function formatNgn(usd: number, rate: number) {
-  return Math.round(usd * rate).toLocaleString('en-NG')
-}
-
-function TxRow({ tx }: { tx: Tx }) {
-  const [open, setOpen] = useState(false)
-  const incoming = tx.type === 'add-money' || tx.type === 'receive'
-  const hasDetail = Boolean(tx.paymentHash || tx.onFiber || tx.note || tx.counterparty)
-
-  return (
-    <li className="py-3">
-      <button
-        type="button"
-        className="flex w-full items-center gap-3 text-left"
-        onClick={() => hasDetail && setOpen((v) => !v)}
-        disabled={!hasDetail}
-      >
-        <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-            incoming ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
-          }`}
-        >
-          {incoming ? 'v' : '^'}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-slate-900">
-            {LABEL[tx.type]}
-            {tx.counterparty ? (
-              <span className="font-normal text-slate-500"> - {tx.counterparty}</span>
-            ) : null}
-          </p>
-          <p className="text-xs text-slate-400">
-            {new Date(tx.createdAt).toLocaleString(undefined, {
-              month: 'short',
-              day: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
-            {tx.onFiber ? (
-              <span className="ml-1.5 rounded-full bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700">
-                Fiber
-              </span>
-            ) : null}
-            {tx.status !== 'success' ? <span className="ml-1.5 text-amber-600">{tx.status}</span> : null}
-            {hasDetail ? <span className="ml-1 text-slate-300">{open ? '^' : 'v'}</span> : null}
-          </p>
-        </div>
-        <span
-          className={`shrink-0 text-sm font-semibold tabular-nums ${
-            incoming ? 'text-emerald-700' : 'text-slate-900'
-          }`}
-        >
-          {incoming ? '+' : '-'}${tx.amountUSD.toFixed(2)}
-        </span>
-      </button>
-
-      {open ? (
-        <div className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600" style={{ marginLeft: '3.25rem' }}>
-          {tx.note ? (
-            <p>
-              <span className="text-slate-400">Note - </span>
-              {tx.note}
-            </p>
-          ) : null}
-          {tx.counterparty ? (
-            <p className="mt-0.5">
-              <span className="text-slate-400">Counterparty - </span>
-              <span className="font-mono">{tx.counterparty}</span>
-            </p>
-          ) : null}
-          {tx.onFiber ? (
-            <p className="mt-0.5">
-              <span className="text-slate-400">Rail - </span>
-              Fiber Network
-            </p>
-          ) : null}
-          {tx.paymentHash ? (
-            <div className="mt-1">
-              <p className="text-slate-400">Fiber payment hash</p>
-              <p className="mt-0.5 break-all font-mono text-[10px] text-slate-700">{tx.paymentHash}</p>
-              <button
-                type="button"
-                className="mt-1 font-medium text-blue-600"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  void navigator.clipboard.writeText(tx.paymentHash!)
-                }}
-              >
-                Copy hash
-              </button>
-            </div>
-          ) : null}
-          {!tx.paymentHash && !tx.onFiber ? (
-            <p className="text-slate-400">Internal Zitere ledger - not settled on Fiber</p>
-          ) : null}
-        </div>
-      ) : null}
-    </li>
-  )
-}
-
-function QuickAction({
+/** Glassy action on the dark hero: a circle + label on phones, a pill on wide screens. */
+function HeroAction({
   label,
-  onClick,
   icon,
-  muted,
+  onClick,
+  primary,
 }: {
   label: string
+  icon: ReactNode
   onClick: () => void
-  icon: string
-  muted?: boolean
+  primary?: boolean
 }) {
   return (
-    <button type="button" onClick={onClick} className="group flex flex-col items-center gap-1.5">
+    <button type="button" onClick={onClick} className="group flex flex-col items-center gap-2 sm:flex-row sm:gap-0">
       <span
-        className={`flex h-14 w-14 items-center justify-center rounded-2xl text-xl transition-colors ${
-          muted
-            ? 'bg-slate-100 text-slate-700 group-hover:bg-slate-200'
-            : 'bg-blue-600 text-white group-hover:bg-blue-700'
+        className={`flex h-14 w-14 items-center justify-center rounded-full transition-all sm:h-auto sm:w-auto sm:gap-2 sm:rounded-xl sm:px-5 sm:py-3 sm:text-sm sm:font-semibold ${
+          primary
+            ? 'bg-white text-slate-950 shadow-lg shadow-white/10 group-hover:bg-blue-50'
+            : 'bg-white/10 text-white ring-1 ring-white/15 backdrop-blur group-hover:bg-white/20'
         }`}
       >
         {icon}
+        <span className="hidden sm:inline">{label}</span>
       </span>
-      <span className="text-xs font-medium text-slate-600">{label}</span>
+      <span className="text-xs font-medium text-slate-300 sm:hidden">{label}</span>
     </button>
+  )
+}
+
+function QuickTile({
+  title,
+  detail,
+  icon,
+  gradient,
+  onClick,
+  disabled,
+  cta,
+}: {
+  title: string
+  detail: string
+  icon: ReactNode
+  gradient: string
+  onClick: () => void
+  disabled?: boolean
+  cta?: string
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="group relative flex flex-col items-start overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 text-left transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-200/60 disabled:opacity-60 sm:p-5"
+    >
+      <span className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg ${gradient}`}>
+        {icon}
+      </span>
+      <span className="mt-4 text-sm font-semibold text-slate-900">{title}</span>
+      <span className="mt-0.5 text-xs leading-relaxed text-slate-500">{detail}</span>
+      <span className="mt-3 inline-flex items-center gap-0.5 text-xs font-semibold text-blue-600">
+        {cta ?? 'Open'}
+        <ChevronRightIcon width={14} height={14} className="transition-transform group-hover:translate-x-0.5" />
+      </span>
+    </button>
+  )
+}
+
+function BalanceCard({
+  badge,
+  badgeClass,
+  label,
+  amount,
+  chip,
+  onChip,
+}: {
+  badge: ReactNode
+  badgeClass: string
+  label: string
+  amount: string
+  chip: ReactNode
+  onChip?: () => void
+}) {
+  return (
+    <div className="relative w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 sm:w-auto sm:min-w-0 sm:flex-1">
+      <span className={`flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br text-sm font-bold text-white shadow-md ${badgeClass}`}>
+        {badge}
+      </span>
+      <p className="mt-4 text-xs font-medium text-slate-500">{label}</p>
+      <p className="mt-0.5 truncate text-xl font-bold tabular-nums tracking-tight">{amount}</p>
+      <button
+        type="button"
+        onClick={onChip}
+        disabled={!onChip}
+        className="mt-3 inline-flex max-w-full items-center gap-1.5 truncate rounded-md bg-slate-50 px-2 py-1 text-xs text-slate-600 ring-1 ring-slate-100 enabled:hover:bg-slate-100"
+      >
+        {chip}
+      </button>
+    </div>
+  )
+}
+
+function LiveRow({ label, live, detail }: { label: string; live: boolean; detail: string }) {
+  return (
+    <li className="flex items-start gap-3 py-2.5">
+      <span
+        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${live ? 'bg-emerald-500 shadow-[0_0_0_3px] shadow-emerald-100' : 'bg-amber-400 shadow-[0_0_0_3px] shadow-amber-100'}`}
+      />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-slate-800">{label}</p>
+        <p className="text-xs text-slate-500">{detail}</p>
+      </div>
+      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${live ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+        {live ? 'Live' : 'Simulated'}
+      </span>
+    </li>
   )
 }
 
@@ -152,123 +155,228 @@ export default function WalletScreen({
   onReceive,
   onSend,
   onTill,
-  onSignOut,
+  onViewAll,
   setStatus,
 }: WalletScreenProps) {
-  function copy(text: string, what: string) {
-    void navigator.clipboard.writeText(text).then(() => setStatus(`${what} copied`))
+  const [hidden, setHidden] = useState(() => localStorage.getItem(HIDE_KEY) === '1')
+
+  function toggleHidden() {
+    setHidden((h) => {
+      localStorage.setItem(HIDE_KEY, h ? '0' : '1')
+      return !h
+    })
   }
 
-  const ngn = formatNgn(balanceUSD, ngnPerUsd)
+  function copy(text: string, what: string) {
+    void navigator.clipboard.writeText(text).then(
+      () => notify.copied(what, text),
+      () => setStatus('Could not copy'),
+    )
+  }
+
+  const usd = hidden ? MASK : `$${balanceUSD.toFixed(2)}`
+  const ngn = hidden ? MASK : `₦${Math.round(balanceUSD * ngnPerUsd).toLocaleString('en-NG')}`
+  const rate = `$1 = ₦${ngnPerUsd.toLocaleString('en-NG')}`
+  const canClaim = Boolean(faucet && faucet.amountUSD > 0)
 
   return (
-    <div className="-mx-1">
-      <div className="mb-5 flex items-center justify-between">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Dollar balance</p>
-          <p className="text-sm text-slate-500">Available to send or cash out</p>
-        </div>
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-100"
-        >
-          Sign out
-        </button>
-      </div>
+    <div className="space-y-5 sm:space-y-6">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-slate-950 p-5 text-white shadow-2xl shadow-slate-900/20 sm:p-7">
+        <div className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-blue-600/40 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 -left-20 h-80 w-80 rounded-full bg-emerald-500/30 blur-3xl" />
 
-      <div className="rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 px-5 py-6 text-white shadow-lg shadow-slate-900/10">
-        <p className="text-sm text-slate-300">Your balance</p>
-        <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">${balanceUSD.toFixed(2)}</p>
-        <p className="mt-1 text-sm text-slate-400">
-          approx NGN {ngn}
-          {rateIsDemo ? <span className="ml-1 text-slate-500">(demo rate)</span> : null}
-        </p>
-        {asset ? (
-          <p className="mt-3 text-[11px] text-slate-500">
-            Settles on Fiber {asset.network} - {asset.name}
-          </p>
-        ) : null}
-      </div>
-
-      <div className="mt-6 grid grid-cols-4 gap-2">
-        <QuickAction label="Add" icon="+" onClick={onAddMoney} />
-        <QuickAction label="Send" icon="^" onClick={onSend} />
-        <QuickAction label="Receive" icon="v" onClick={onReceive} />
-        <QuickAction label="Cash out" icon="N" onClick={onCashOut} muted />
-      </div>
-
-      {onTill ? (
-        <button
-          type="button"
-          onClick={onTill}
-          className="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-sm hover:bg-slate-50"
-        >
-          Merchant till - amount to QR to Fiber pay
-        </button>
-      ) : null}
-
-      <div className="mt-6 rounded-2xl border border-slate-100 bg-slate-50 p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Your Zitere ID</p>
-        <p className="mt-0.5 truncate font-mono text-base font-semibold text-slate-900">{fiberId || '...'}</p>
-        <p className="mt-1 text-xs text-slate-500">Share this so anyone can pay you on Fiber</p>
-        <div className="mt-3 flex gap-2">
-          <button
-            type="button"
-            onClick={() => copy(fiberId, 'ID')}
-            className="flex-1 rounded-xl bg-white px-3 py-2.5 text-sm font-medium text-blue-700 shadow-sm ring-1 ring-slate-200 hover:bg-blue-50"
-          >
-            Copy ID
-          </button>
-          <button
-            type="button"
-            onClick={() => copy(payLink(fiberId), 'Pay link')}
-            className="flex-1 rounded-xl bg-white px-3 py-2.5 text-sm font-medium text-blue-700 shadow-sm ring-1 ring-slate-200 hover:bg-blue-50"
-          >
-            Copy pay link
-          </button>
-        </div>
-      </div>
-
-      {faucet && faucet.amountUSD > 0 ? (
-        <div className="mt-4 flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/80 px-4 py-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-emerald-900">Get test dollars</p>
-            <p className="text-xs text-emerald-800/80">
-              ${faucet.amountUSD.toFixed(2)} over Fiber testnet - ${faucet.remainingUSD.toFixed(2)} left
-            </p>
+        <div className="relative">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-sm text-slate-300">
+              Total balance
+              <button
+                type="button"
+                onClick={toggleHidden}
+                title={hidden ? 'Show balance' : 'Hide balance'}
+                className="rounded-full p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+              >
+                {hidden ? <EyeOffIcon width={18} height={18} /> : <EyeIcon width={18} height={18} />}
+              </button>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-slate-200 ring-1 ring-white/15">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              Fiber {asset?.network ?? 'network'}
+            </span>
           </div>
-          <button
-            type="button"
-            onClick={onGetTestDollars}
-            disabled={claiming}
-            className="shrink-0 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-          >
-            {claiming ? '...' : 'Claim'}
-          </button>
-        </div>
-      ) : null}
 
-      <div className="mt-6">
-        <div className="mb-1 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-800">Activity</h2>
-          {history.length > 0 ? <span className="text-xs text-slate-400">{history.length} recent</span> : null}
-        </div>
-        {history.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-200 px-4 py-8 text-center">
-            <p className="text-sm font-medium text-slate-600">No activity yet</p>
-            <p className="mt-1 text-xs text-slate-400">
-              Add money, claim test dollars, or share your ID to get paid
-            </p>
+          <div className="mt-3 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="text-5xl font-extrabold tabular-nums tracking-tight sm:text-6xl">{usd}</p>
+              <p className="mt-2 text-sm text-slate-400">
+                ≈ <span className="font-semibold text-slate-200">{ngn}</span>
+                <span className="mx-1.5 text-slate-600">•</span>
+                {rate} {rateIsDemo ? '(fallback)' : 'live'}
+              </p>
+            </div>
+            <div className="grid grid-cols-4 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
+              <HeroAction primary label="Add money" icon={<PlusIcon />} onClick={onAddMoney} />
+              <HeroAction label="Send" icon={<SendIcon />} onClick={onSend} />
+              <HeroAction label="Receive" icon={<ReceiveIcon />} onClick={onReceive} />
+              <HeroAction label="Cash out" icon={<BankIcon />} onClick={onCashOut} />
+            </div>
           </div>
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {history.slice(0, 15).map((tx) => (
-              <TxRow key={tx.id} tx={tx} />
-            ))}
-          </ul>
-        )}
-      </div>
+
+          <div className="mt-6 border-t border-white/10 pt-4">
+            <BalanceTrend balanceUSD={balanceUSD} history={history} hidden={hidden} />
+          </div>
+        </div>
+      </section>
+
+      {/* Quick actions */}
+      <section>
+        <h2 className="mb-3 text-base font-bold">Quick actions</h2>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {canClaim ? (
+            <QuickTile
+              title={claiming ? 'Sending...' : `Claim $${faucet!.amountUSD.toFixed(2)}`}
+              detail={`Test dollars over Fiber. $${faucet!.remainingUSD.toFixed(2)} left.`}
+              icon={<GiftIcon />}
+              gradient="from-emerald-400 to-emerald-600 shadow-emerald-500/30"
+              onClick={onGetTestDollars}
+              disabled={claiming}
+              cta="Claim now"
+            />
+          ) : null}
+          {onTill ? (
+            <QuickTile
+              title="Merchant till"
+              detail="Type an amount, show the QR, get paid."
+              icon={<QrIcon />}
+              gradient="from-slate-700 to-slate-950 shadow-slate-900/30"
+              onClick={onTill}
+            />
+          ) : null}
+          <QuickTile
+            title="Request money"
+            detail="Send a pay link with the amount filled in."
+            icon={<LinkIcon />}
+            gradient="from-violet-400 to-indigo-600 shadow-indigo-500/30"
+            onClick={onReceive}
+          />
+          <QuickTile
+            title="Pay an invoice"
+            detail="Paste any Fiber invoice or ztr_ ID."
+            icon={<BoltIcon />}
+            gradient="from-blue-400 to-blue-600 shadow-blue-500/30"
+            onClick={onSend}
+          />
+          {!canClaim ? (
+            <QuickTile
+              title="Share pay link"
+              detail="Anyone can pay you, no account needed."
+              icon={<CopyIcon />}
+              gradient="from-amber-400 to-orange-500 shadow-orange-500/30"
+              onClick={() => copy(payLink(fiberId), 'Pay link')}
+              disabled={!fiberId}
+              cta="Copy link"
+            />
+          ) : null}
+        </div>
+      </section>
+
+      {/* My balances */}
+      <section>
+        <h2 className="mb-3 text-base font-bold">My balances</h2>
+        <div className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:gap-4 sm:px-0">
+          <BalanceCard
+            badge="$"
+            badgeClass="from-blue-500 to-blue-700"
+            label="US Dollars"
+            amount={usd}
+            chip={
+              <>
+                <span className="font-mono">{fiberId || '...'}</span>
+                <CopyIcon width={13} height={13} />
+              </>
+            }
+            onChip={fiberId ? () => copy(fiberId, 'Zitere ID') : undefined}
+          />
+          <BalanceCard
+            badge="₦"
+            badgeClass="from-emerald-500 to-emerald-700"
+            label="Naira value"
+            amount={ngn}
+            chip={`${rate}${rateIsDemo ? ' (fallback)' : ' live'}`}
+          />
+          <BalanceCard
+            badge={<BoltIcon width={18} height={18} />}
+            badgeClass="from-slate-700 to-slate-950"
+            label="Settles on Fiber Network"
+            amount={asset ? asset.name : 'Fiber'}
+            chip={asset ? `Fiber ${asset.network}` : 'Connecting...'}
+          />
+        </div>
+      </section>
+
+      {/* Activity + side panel */}
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:col-span-2">
+          <div className="mb-1 flex items-center justify-between">
+            <h2 className="text-base font-bold">Recent activity</h2>
+            {history.length > 0 ? (
+              <button
+                type="button"
+                onClick={onViewAll}
+                className="inline-flex items-center gap-0.5 text-sm font-semibold text-blue-600 hover:text-blue-700"
+              >
+                View all <ChevronRightIcon width={15} height={15} />
+              </button>
+            ) : null}
+          </div>
+          <TxList history={history} limit={6} />
+        </div>
+
+        <div className="space-y-5">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 p-5 text-white shadow-xl shadow-blue-900/20">
+            <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-400/30 blur-2xl" />
+            <div className="relative">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-200">Your Zitere ID</p>
+                <QrIcon className="text-blue-200" />
+              </div>
+              <p className="mt-2 truncate font-mono text-xl font-bold">{fiberId || '...'}</p>
+              <p className="mt-1 text-sm text-blue-100/80">Share it so anyone can pay you on Fiber.</p>
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => copy(fiberId, 'Zitere ID')}
+                  className="rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50"
+                >
+                  Copy ID
+                </button>
+                <button
+                  type="button"
+                  onClick={() => copy(payLink(fiberId), 'Pay link')}
+                  className="rounded-xl bg-white/15 px-3 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 hover:bg-white/25"
+                >
+                  Copy pay link
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="flex items-center gap-2">
+              <ShieldIcon className="text-emerald-600" />
+              <h2 className="text-sm font-bold">What's live</h2>
+            </div>
+            <ul className="mt-1 divide-y divide-slate-100">
+              <LiveRow label="Fiber payments" live detail={`Real ${asset?.name ?? 'stablecoin'} on Fiber ${asset?.network ?? ''}`} />
+              <LiveRow label="NGN / USD rate" live={!rateIsDemo} detail={rateIsDemo ? 'Feed unreachable, using fallback' : 'Daily market rate'} />
+              <LiveRow label="OPay top-up and payout" live={false} detail="No real naira moves yet" />
+            </ul>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

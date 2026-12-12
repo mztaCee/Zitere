@@ -54,8 +54,12 @@ export type MeResponse = ApiResult<{
   asset: FiberAsset;
   /** Naira per 1 USD used for add-money / cash-out conversion. */
   ngnPerUsd: number;
-  /** True while the rate is fixed for the demo (not a live market feed). */
+  /** True only while no live feed was reachable and the fixed fallback rate is used. */
   rateIsDemo: boolean;
+  /** Where the rate came from, e.g. "ExchangeRate-API". */
+  rateSource?: string;
+  /** When the source last published the rate (ISO), null on the fallback. */
+  rateUpdatedAt?: string | null;
   /** Test-dollar faucet for this user; null when the faucet is off. */
   faucet: FaucetInfo | null;
 }>;
@@ -78,6 +82,8 @@ export type AddMoneyResponse = ApiResult<{
   amountNGN: number;
   ngnPerUsd: number;
   rateIsDemo: boolean;
+  rateSource?: string;
+  rateUpdatedAt?: string | null;
 }>;
 
 /* ---------- POST /api/cash-out ---------- */
@@ -92,6 +98,8 @@ export type CashOutResponse = ApiResult<{
   amountNGN: number;
   ngnPerUsd: number;
   rateIsDemo: boolean;
+  rateSource?: string;
+  rateUpdatedAt?: string | null;
 }>;
 
 /* ---------- POST /api/receive (signed in) ---------- */
