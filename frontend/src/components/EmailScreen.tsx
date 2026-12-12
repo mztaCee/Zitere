@@ -35,8 +35,18 @@ export default function EmailScreen({ onSent, setStatus }: EmailScreenProps) {
   }
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={submit} className="-mt-1">
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Welcome</p>
+      <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Sign in to Zitere</h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
+        Hold dollars from your OPay wallet. We will email you a one-time code - no passwords, no crypto jargon.
+      </p>
+
+      <label className="mt-5 mb-1.5 block text-xs font-medium text-slate-600" htmlFor="zitere-email">
+        Email address
+      </label>
       <Input
+        id="zitere-email"
         type="email"
         inputMode="email"
         autoComplete="email"
@@ -45,8 +55,16 @@ export default function EmailScreen({ onSent, setStatus }: EmailScreenProps) {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         autoFocus
+        className="!my-0 rounded-xl border-slate-200 bg-slate-50 focus:bg-white"
       />
-      <Button type="submit" disabled={busy}>Continue</Button>
+
+      <Button type="submit" disabled={busy} className="mt-4 rounded-xl">
+        {busy ? 'Sending code...' : 'Continue'}
+      </Button>
+
+      <p className="mt-4 text-center text-[11px] leading-relaxed text-slate-400">
+        By continuing you get a demo wallet on Fiber testnet. OPay funding is simulated for the hackathon.
+      </p>
     </form>
   )
 }
