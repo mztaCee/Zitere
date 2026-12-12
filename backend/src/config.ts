@@ -20,7 +20,7 @@ export const FRONTEND_DIST = path.resolve(here, '../../frontend/dist');
 export const NGN_PER_USD = 1600;
 
 export const OTP = {
-  length: 6,
+  length: 4,
   ttlMinutes: 5,
   maxAttempts: 5,
   resendCooldownSeconds: 60,

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { sendOtp, verifyOtp } from '../api'
-import { Button, Input } from './ui'
+import { Button } from './ui'
+import OtpInput from './OtpInput'
 import type { OtpScreenProps } from '../types'
 
 export default function OtpScreen({
@@ -24,7 +25,11 @@ export default function OtpScreen({
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const value = otp.trim()
+    await verify(otp)
+  }
+
+  async function verify(value: string) {
+    if (busy) return
     if (value.length !== session.codeLength) {
       return setStatus(`Enter the ${session.codeLength}-digit code`)
     }
@@ -37,6 +42,7 @@ export default function OtpScreen({
         setStatus('')
         onVerified(data.user)
       } else {
+        setOtp('')
         setStatus(data.message)
       }
     } catch {
@@ -84,17 +90,14 @@ export default function OtpScreen({
       <label className="mt-5 mb-1.5 block text-xs font-medium text-slate-600" htmlFor="zitere-otp">
         One-time code
       </label>
-      <Input
+      <OtpInput
         id="zitere-otp"
-        type="text"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        placeholder={'0'.repeat(session.codeLength)}
-        maxLength={session.codeLength}
+        length={session.codeLength}
         value={otp}
-        onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+        onChange={setOtp}
+        onComplete={verify}
+        disabled={busy}
         autoFocus
-        className="!my-0 rounded-xl border-slate-200 bg-slate-50 text-center text-lg tracking-[0.35em] font-semibold tabular-nums focus:bg-white"
       />
 
       <Button type="submit" disabled={busy} className="mt-4 rounded-xl">

@@ -3,9 +3,10 @@ import type {
   SendResult,
   VerifyResult,
 } from '../types/index.js';
+import { OTP as SHARED_OTP } from '../config.js';
 
 const BASE_URL = 'https://cpaas.messagecentral.com';
-const OTP = { length: 6, ttlMinutes: 10, maxAttempts: 5 } as const;
+const OTP = { ...SHARED_OTP, ttlMinutes: 10 } as const;
 const MESSAGE_CENTRAL = {
   customerId: process.env.MESSAGE_CENTRAL_CUSTOMER_ID ?? '',
   password: process.env.MESSAGE_CENTRAL_PASSWORD ?? '',
