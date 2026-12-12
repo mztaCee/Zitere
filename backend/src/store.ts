@@ -234,7 +234,8 @@ function readHistory(): Data['history'] {
       ...(row.on_fiber ? { onFiber: true } : {}),
       ...(row.note ? { note: row.note } : {}),
     };
-    (history[row.email] ??= []).push(tx);
+    const transactions = history[row.email] ??= [];
+    transactions.push(tx);
   }
   return history;
 }
