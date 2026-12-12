@@ -20,7 +20,7 @@ import {
   ShieldIcon,
 } from './icons'
 
-const HIDE_KEY = 'zitere.hideBalance'
+import { HIDE_KEY } from '../profile'
 const MASK = '******'
 
 /** Glassy action on the dark hero: a circle + label on phones, a pill on wide screens. */

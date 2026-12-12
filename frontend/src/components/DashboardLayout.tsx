@@ -1,6 +1,8 @@
 import type { ReactNode, SVGProps } from 'react'
 import { BASE } from '../api'
-import type { Screen } from '../types'
+import { firstNameOf, initialsOf } from '../profile'
+import ProfileMenu from './ProfileMenu'
+import type { Screen, User } from '../types'
 import {
   BankIcon,
   HomeIcon,
@@ -9,6 +11,7 @@ import {
   PlusIcon,
   ReceiveIcon,
   SendIcon,
+  SettingsIcon,
   StoreIcon,
   ShieldIcon,
   SwapIcon,
@@ -24,6 +27,7 @@ const NAV: NavItem[] = [
   { screen: 'receive', label: 'Receive', icon: ReceiveIcon },
   { screen: 'cash-out', label: 'Cash out', icon: BankIcon },
   { screen: 'till', label: 'Merchant till', icon: StoreIcon },
+  { screen: 'settings', label: 'Settings', icon: SettingsIcon },
 ]
 
 /** Five main destinations for the phone bottom bar. */
@@ -36,21 +40,14 @@ const TITLES: Partial<Record<Screen, { title: string; subtitle: string }>> = {
   receive: { title: 'Receive', subtitle: 'Request dollars with a Fiber pay link' },
   'cash-out': { title: 'Cash out', subtitle: 'Move dollars back to naira in your bank' },
   till: { title: 'Merchant till', subtitle: 'Enter an amount, show the QR, get paid on Fiber' },
-}
-
-function displayName(email: string) {
-  const local = email.split('@')[0] ?? ''
-  const word = local.split(/[._\-+\d]+/).find(Boolean) ?? local
-  return word ? word[0].toUpperCase() + word.slice(1) : 'there'
-}
-
-function initials(email: string) {
-  return (email.slice(0, 2) || 'ZT').toUpperCase()
+  settings: { title: 'Profile & settings', subtitle: 'Your details, Fiber identity and preferences' },
 }
 
 interface DashboardLayoutProps {
   screen: Screen
   email: string
+  user: User | null
+  fiberId: string
   ngnPerUsd: number
   rateIsDemo: boolean
   onNavigate: (screen: Screen) => void
@@ -61,6 +58,8 @@ interface DashboardLayoutProps {
 export default function DashboardLayout({
   screen,
   email,
+  user,
+  fiberId,
   ngnPerUsd,
   rateIsDemo,
   onNavigate,
@@ -68,7 +67,7 @@ export default function DashboardLayout({
   children,
 }: DashboardLayoutProps) {
   const page = TITLES[screen]
-  const name = displayName(email)
+  const name = firstNameOf(user?.fullName, email)
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
@@ -127,13 +126,20 @@ export default function DashboardLayout({
         </div>
 
         <div className="m-4 flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-emerald-500 text-xs font-bold text-white">
-            {initials(email)}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-slate-800">{name}</p>
-            <p className="truncate text-xs text-slate-400">{email}</p>
-          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('settings')}
+            title="Profile & settings"
+            className="flex min-w-0 flex-1 items-center gap-3 text-left"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-emerald-500 text-xs font-bold text-white">
+              {initialsOf(user?.fullName, email)}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium text-slate-800">{user?.fullName || name}</span>
+              <span className="block truncate text-xs text-slate-400">{user?.username ? `@${user.username}` : email}</span>
+            </span>
+          </button>
           <button
             type="button"
             onClick={onSignOut}
@@ -165,17 +171,7 @@ export default function DashboardLayout({
               $1 = ₦{ngnPerUsd.toLocaleString('en-NG')}
               {rateIsDemo ? <span className="text-slate-400">(fallback)</span> : <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" title="Live rate" />}
             </span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-emerald-500 text-xs font-bold text-white ring-2 ring-white">
-              {initials(email)}
-            </span>
-            <button
-              type="button"
-              onClick={onSignOut}
-              title="Sign out"
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:hidden"
-            >
-              <LogoutIcon />
-            </button>
+            <ProfileMenu user={user} email={email} fiberId={fiberId} onNavigate={onNavigate} onSignOut={onSignOut} />
           </div>
         </header>
 

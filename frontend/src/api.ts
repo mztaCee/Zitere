@@ -8,9 +8,11 @@ import type {
   MeResponse,
   PayInvoiceResponse,
   PayProfileResponse,
+  ProfileResponse,
   ReceiveResponse,
   SendOtpResponse,
   SendResponse,
+  UsernameCheckResponse,
   VerifyOtpResponse,
 } from './types'
 
@@ -81,6 +83,14 @@ export const send = (to: string, amountUSD?: number): Promise<SendResponse> => p
 
 export const invoiceStatus = (paymentHash: string): Promise<InvoiceStatusResponse> =>
   get(`/api/invoice/${encodeURIComponent(paymentHash)}`)
+
+/* ---------- profile ---------- */
+
+export const saveProfile = (fullName: string, username: string): Promise<ProfileResponse> =>
+  post('/api/profile', { fullName, username })
+
+export const checkUsername = (username: string): Promise<UsernameCheckResponse> =>
+  get(`/api/username/${encodeURIComponent(username)}`)
 
 /* ---------- public pay page ---------- */
 

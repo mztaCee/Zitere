@@ -155,7 +155,25 @@ export type InvoiceStatusResponse = ApiResult<{ status: 'open' | 'paid' | 'expir
 
 /* ---------- public pay page: GET /api/pay/:fiberId, POST /api/pay/:fiberId/invoice ---------- */
 
-export type PayProfileResponse = ApiResult<{ fiberId: string; asset: FiberAsset }>;
+export type PayProfileResponse = ApiResult<{
+  fiberId: string;
+  asset: FiberAsset;
+  /** Who the payer is paying, when the user has set up their profile. */
+  fullName?: string;
+  username?: string;
+}>;
+
+/* ---------- POST /api/profile (signed in), GET /api/username/:username ---------- */
+
+export interface ProfileRequest {
+  fullName: string;
+  username: string;
+}
+
+export type ProfileResponse = ApiResult<{ user: User }>;
+
+/** Whether a username is free (true for the signed-in user's own username). */
+export type UsernameCheckResponse = ApiResult<{ username: string; available: boolean; message?: string }>;
 
 export interface PayInvoiceRequest {
   amountUSD: number;
@@ -175,6 +193,7 @@ export interface ApiRoutes {
   '/api/send': { req: SendRequest; res: SendResponse };
   '/api/faucet': { req: Record<string, never>; res: FaucetResponse };
   '/api/logout': { req: Record<string, never>; res: ApiResult<object> };
+  '/api/profile': { req: ProfileRequest; res: ProfileResponse };
 }
 
 export type ApiPath = keyof ApiRoutes;

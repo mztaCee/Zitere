@@ -17,6 +17,7 @@ function requestedNote() {
 /** Public page at /pay/<ztr_ID>: anyone can pay a Zitere user over Fiber Network. */
 export default function PayPage({ fiberId }: PayPageProps) {
   const [asset, setAsset] = useState<FiberAsset | null>(null)
+  const [owner, setOwner] = useState<{ fullName?: string; username?: string }>({})
   const [error, setError] = useState('')
   const [amount, setAmount] = useState(requestedAmount)
   const [note] = useState(requestedNote)
@@ -26,7 +27,11 @@ export default function PayPage({ fiberId }: PayPageProps) {
 
   useEffect(() => {
     payProfile(fiberId)
-      .then((r) => (r.success ? setAsset(r.asset) : setError(r.message)))
+      .then((r) => {
+        if (!r.success) return setError(r.message)
+        setAsset(r.asset)
+        setOwner({ fullName: r.fullName, username: r.username })
+      })
       .catch(() => setError('Could not reach Zitere'))
   }, [fiberId])
 
@@ -50,7 +55,17 @@ export default function PayPage({ fiberId }: PayPageProps) {
   return (
     <div>
       <p className="text-sm text-slate-500">{asked ? 'Payment request' : 'Pay a Zitere user'}</p>
-      <p className="my-2 font-mono text-xl font-semibold text-slate-900">{fiberId}</p>
+      {owner.fullName ? (
+        <div className="my-2">
+          <p className="text-xl font-semibold text-slate-900">{owner.fullName}</p>
+          <p className="font-mono text-sm text-slate-500">
+            {owner.username ? `@${owner.username} · ` : ''}
+            {fiberId}
+          </p>
+        </div>
+      ) : (
+        <p className="my-2 font-mono text-xl font-semibold text-slate-900">{fiberId}</p>
+      )}
       {asked && !invoice && (
         <div className="mb-3 rounded-2xl bg-slate-900 px-4 py-3 text-white">
           <p className="text-xs text-slate-400">Requested</p>

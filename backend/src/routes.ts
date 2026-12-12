@@ -9,6 +9,7 @@ import type {
   PayInvoiceResponse,
   PayProfileResponse,
   User,
+  UsernameCheckResponse,
 } from '@zitere/shared';
 import { bearer, createSession, deleteSession, requireAuth } from './auth.js';
 import { OTP, fiberEnabled } from './config.js';
@@ -18,7 +19,8 @@ import { asset, createUserInvoice, parseInvoice, payInvoice } from './fiber/paym
 import { claimTestDollars, faucetInfo } from './fiber/faucet.js';
 import { fiberRpc } from './fiber/rpc.js';
 import { otpProvider, normaliseEmail } from './otp/index.js';
-import { addTx, findByFiberId, findTx, readData, writeData } from './store.js';
+import { addTx, findByFiberId, findByUsername, findTx, readData, writeData } from './store.js';
+import { cleanName, cleanUsername, nameError, usernameError } from './profile.js';
 import type { ApiRequest, ApiResponse, AuthedResponse } from './types/index.js';
 
 /** Largest single amount in this demo, in dollars. */
@@ -168,6 +170,51 @@ api.get('/me', requireAuth, (_req, res: Response<MeResponse, { email: string }>)
     faucet: faucetInfo(user.email),
   });
 });
+
+/** Sets the full name and @username (first-time setup and Settings). */
+api.post('/profile', requireAuth, (req: ApiRequest<'/api/profile'>, res: AuthedResponse<'/api/profile'>) => {
+  const fullName = cleanName(req.body.fullName);
+  const username = cleanUsername(req.body.username);
+  const problem = nameError(fullName) ?? usernameError(username);
+  if (problem) {
+    res.json({ success: false, message: problem });
+    return;
+  }
+
+  const data = readData();
+  const user = data.users[res.locals.email];
+  if (!user) {
+    res.status(401).json({ success: false, message: 'Please sign in again' });
+    return;
+  }
+  const owner = findByUsername(data, username);
+  if (owner && owner.email !== user.email) {
+    res.json({ success: false, message: `@${username} is taken` });
+    return;
+  }
+
+  user.fullName = fullName;
+  user.username = username;
+  writeData(data);
+  res.json({ success: true, user });
+});
+
+/** Live availability check while typing a username. */
+api.get(
+  '/username/:username',
+  requireAuth,
+  (req: Request<{ username: string }>, res: Response<UsernameCheckResponse, { email: string }>) => {
+    const username = cleanUsername(req.params.username);
+    const problem = usernameError(username);
+    if (problem) {
+      res.json({ success: true, username, available: false, message: problem });
+      return;
+    }
+    const owner = findByUsername(readData(), username);
+    const available = !owner || owner.email === res.locals.email;
+    res.json({ success: true, username, available, ...(available ? {} : { message: `@${username} is taken` }) });
+  },
+);
 
 api.post('/logout', (req: Request, res: ApiResponse<'/api/logout'>) => {
   const token = bearer(req);
@@ -332,7 +379,13 @@ api.get('/pay/:fiberId', (req: Request<{ fiberId: string }>, res: Response<PayPr
     res.json({ success: false, message: 'No Zitere user with that ID' });
     return;
   }
-  res.json({ success: true, fiberId: user.fiberId, asset: asset() });
+  res.json({
+    success: true,
+    fiberId: user.fiberId,
+    asset: asset(),
+    ...(user.fullName ? { fullName: user.fullName } : {}),
+    ...(user.username ? { username: user.username } : {}),
+  });
 });
 
 /** Anyone can request an invoice to pay a ztr_ identity; it is credited to that user when paid. */
