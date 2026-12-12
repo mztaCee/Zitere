@@ -16,7 +16,36 @@ const payMatch = /^pay\/(ztr_[a-z0-9-]+)\/?$/i.exec(
   window.location.pathname.startsWith(BASE) ? window.location.pathname.slice(BASE.length) : '',
 )
 
-function Card({ children, compact }: { children: React.ReactNode; compact?: boolean }) {
+function Card({
+  children,
+  compact,
+  tone = 'app',
+}: {
+  children: React.ReactNode
+  compact?: boolean
+  tone?: 'app' | 'auth'
+}) {
+  if (tone === 'auth') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-200 p-4 font-sans [background-image:radial-gradient(900px_420px_at_50%_-8%,#94a3b8_0%,#e2e8f0_42%,#f8fafc_100%)] sm:p-6">
+        <div className="w-full max-w-sm overflow-hidden rounded-[28px] bg-white shadow-[0_24px_70px_rgba(15,23,42,0.22)]">
+          <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-6 pb-7 pt-6 text-white">
+            <div className="flex items-center gap-3">
+              <img src={`${BASE}favicon.svg`} alt="" className="h-11 w-11 rounded-2xl bg-white p-1" />
+              <div>
+                <p className="text-lg font-semibold leading-tight tracking-tight">Zitere</p>
+                <p className="text-xs text-slate-400">Dollar wallet for Nigeria</p>
+              </div>
+            </div>
+            <p className="mt-6 text-[28px] font-semibold leading-none tracking-tight">Hold dollars.</p>
+            <p className="mt-2 text-sm text-slate-300">Add from OPay. Send on Fiber. Cash out to naira.</p>
+          </div>
+          <div className="px-6 py-6">{children}</div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4 font-sans sm:p-5">
       <div
@@ -111,9 +140,10 @@ export default function App() {
     )
 
   const onWallet = screen === 'wallet'
+  const auth = screen === 'email' || screen === 'otp' || (screen === 'loading' && !getToken())
 
   return (
-    <Card compact={onWallet || screen === 'email' || screen === 'otp'}>
+    <Card compact={onWallet} tone={auth ? 'auth' : 'app'}>
       {screen === 'loading' && <p className="text-slate-500">Loading...</p>}
       {screen === 'email' && (
         <EmailScreen
