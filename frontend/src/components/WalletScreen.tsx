@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { payLink } from '../api'
 import type { Tx, WalletScreenProps } from '../types'
 
@@ -13,46 +14,98 @@ function formatNgn(usd: number, rate: number) {
 }
 
 function TxRow({ tx }: { tx: Tx }) {
+  const [open, setOpen] = useState(false)
   const incoming = tx.type === 'add-money' || tx.type === 'receive'
+  const hasDetail = Boolean(tx.paymentHash || tx.onFiber || tx.note || tx.counterparty)
+
   return (
-    <li className="flex items-center gap-3 py-3">
-      <div
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-          incoming ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
-        }`}
+    <li className="py-3">
+      <button
+        type="button"
+        className="flex w-full items-center gap-3 text-left"
+        onClick={() => hasDetail && setOpen((v) => !v)}
+        disabled={!hasDetail}
       >
-        {incoming ? '↓' : '↑'}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-slate-900">
-          {LABEL[tx.type]}
+        <div
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+            incoming ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
+          }`}
+        >
+          {incoming ? 'v' : '^'}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-slate-900">
+            {LABEL[tx.type]}
+            {tx.counterparty ? (
+              <span className="font-normal text-slate-500"> - {tx.counterparty}</span>
+            ) : null}
+          </p>
+          <p className="text-xs text-slate-400">
+            {new Date(tx.createdAt).toLocaleString(undefined, {
+              month: 'short',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+            {tx.onFiber ? (
+              <span className="ml-1.5 rounded-full bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700">
+                Fiber
+              </span>
+            ) : null}
+            {tx.status !== 'success' ? <span className="ml-1.5 text-amber-600">{tx.status}</span> : null}
+            {hasDetail ? <span className="ml-1 text-slate-300">{open ? '^' : 'v'}</span> : null}
+          </p>
+        </div>
+        <span
+          className={`shrink-0 text-sm font-semibold tabular-nums ${
+            incoming ? 'text-emerald-700' : 'text-slate-900'
+          }`}
+        >
+          {incoming ? '+' : '-'}${tx.amountUSD.toFixed(2)}
+        </span>
+      </button>
+
+      {open ? (
+        <div className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600" style={{ marginLeft: '3.25rem' }}>
+          {tx.note ? (
+            <p>
+              <span className="text-slate-400">Note - </span>
+              {tx.note}
+            </p>
+          ) : null}
           {tx.counterparty ? (
-            <span className="font-normal text-slate-500"> · {tx.counterparty}</span>
+            <p className="mt-0.5">
+              <span className="text-slate-400">Counterparty - </span>
+              <span className="font-mono">{tx.counterparty}</span>
+            </p>
           ) : null}
-        </p>
-        <p className="text-xs text-slate-400">
-          {new Date(tx.createdAt).toLocaleString(undefined, {
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
           {tx.onFiber ? (
-            <span className="ml-1.5 rounded-full bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700">
-              Fiber
-            </span>
+            <p className="mt-0.5">
+              <span className="text-slate-400">Rail - </span>
+              Fiber Network
+            </p>
           ) : null}
-          {tx.status !== 'success' ? <span className="ml-1.5 text-amber-600">{tx.status}</span> : null}
-          {tx.note ? <span> · {tx.note}</span> : null}
-        </p>
-      </div>
-      <span
-        className={`shrink-0 text-sm font-semibold tabular-nums ${
-          incoming ? 'text-emerald-700' : 'text-slate-900'
-        }`}
-      >
-        {incoming ? '+' : '−'}${tx.amountUSD.toFixed(2)}
-      </span>
+          {tx.paymentHash ? (
+            <div className="mt-1">
+              <p className="text-slate-400">Fiber payment hash</p>
+              <p className="mt-0.5 break-all font-mono text-[10px] text-slate-700">{tx.paymentHash}</p>
+              <button
+                type="button"
+                className="mt-1 font-medium text-blue-600"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  void navigator.clipboard.writeText(tx.paymentHash!)
+                }}
+              >
+                Copy hash
+              </button>
+            </div>
+          ) : null}
+          {!tx.paymentHash && !tx.onFiber ? (
+            <p className="text-slate-400">Internal Zitere ledger - not settled on Fiber</p>
+          ) : null}
+        </div>
+      ) : null}
     </li>
   )
 }
@@ -98,6 +151,7 @@ export default function WalletScreen({
   onCashOut,
   onReceive,
   onSend,
+  onTill,
   onSignOut,
   setStatus,
 }: WalletScreenProps) {
@@ -127,26 +181,36 @@ export default function WalletScreen({
         <p className="text-sm text-slate-300">Your balance</p>
         <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">${balanceUSD.toFixed(2)}</p>
         <p className="mt-1 text-sm text-slate-400">
-          ≈ ₦{ngn}
+          approx NGN {ngn}
           {rateIsDemo ? <span className="ml-1 text-slate-500">(demo rate)</span> : null}
         </p>
         {asset ? (
           <p className="mt-3 text-[11px] text-slate-500">
-            Settles on Fiber {asset.network} · {asset.name}
+            Settles on Fiber {asset.network} - {asset.name}
           </p>
         ) : null}
       </div>
 
       <div className="mt-6 grid grid-cols-4 gap-2">
         <QuickAction label="Add" icon="+" onClick={onAddMoney} />
-        <QuickAction label="Send" icon="↑" onClick={onSend} />
-        <QuickAction label="Receive" icon="↓" onClick={onReceive} />
-        <QuickAction label="Cash out" icon="₦" onClick={onCashOut} muted />
+        <QuickAction label="Send" icon="^" onClick={onSend} />
+        <QuickAction label="Receive" icon="v" onClick={onReceive} />
+        <QuickAction label="Cash out" icon="N" onClick={onCashOut} muted />
       </div>
+
+      {onTill ? (
+        <button
+          type="button"
+          onClick={onTill}
+          className="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-sm hover:bg-slate-50"
+        >
+          Merchant till - amount to QR to Fiber pay
+        </button>
+      ) : null}
 
       <div className="mt-6 rounded-2xl border border-slate-100 bg-slate-50 p-4">
         <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Your Zitere ID</p>
-        <p className="mt-0.5 truncate font-mono text-base font-semibold text-slate-900">{fiberId || '…'}</p>
+        <p className="mt-0.5 truncate font-mono text-base font-semibold text-slate-900">{fiberId || '...'}</p>
         <p className="mt-1 text-xs text-slate-500">Share this so anyone can pay you on Fiber</p>
         <div className="mt-3 flex gap-2">
           <button
@@ -171,7 +235,7 @@ export default function WalletScreen({
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-emerald-900">Get test dollars</p>
             <p className="text-xs text-emerald-800/80">
-              ${faucet.amountUSD.toFixed(2)} over Fiber testnet · ${faucet.remainingUSD.toFixed(2)} left
+              ${faucet.amountUSD.toFixed(2)} over Fiber testnet - ${faucet.remainingUSD.toFixed(2)} left
             </p>
           </div>
           <button
@@ -180,7 +244,7 @@ export default function WalletScreen({
             disabled={claiming}
             className="shrink-0 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
           >
-            {claiming ? '…' : 'Claim'}
+            {claiming ? '...' : 'Claim'}
           </button>
         </div>
       ) : null}
@@ -199,7 +263,7 @@ export default function WalletScreen({
           </div>
         ) : (
           <ul className="divide-y divide-slate-100">
-            {history.slice(0, 10).map((tx) => (
+            {history.slice(0, 15).map((tx) => (
               <TxRow key={tx.id} tx={tx} />
             ))}
           </ul>
