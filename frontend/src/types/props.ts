@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes } from 'react'
-import type { FaucetInfo, FiberAsset, FiberInvoice, Tx, User } from '@zitere/shared'
+import type { FaucetInfo, FiberAsset, FiberInvoice, Tx, User, Vault } from '@zitere/shared'
 import type { OtpSession, SetStatus } from './app'
 
 /* ---------- ui ---------- */
@@ -32,7 +32,6 @@ export interface WalletScreenProps {
   asset: FiberAsset | null
   ngnPerUsd: number
   rateIsDemo: boolean
-  /** Testnet test-dollar faucet; null when it is off. */
   faucet: FaucetInfo | null
   claiming: boolean
   onGetTestDollars: () => void
@@ -40,10 +39,11 @@ export interface WalletScreenProps {
   onCashOut: () => void
   onReceive: () => void
   onSend: () => void
-  /** Opens merchant till (amount -> QR -> Fiber invoice). */
   onTill?: () => void
-  /** Opens the full transactions page. */
-  onViewAll: () => void
+  onVaults?: () => void
+  vaultedUSD?: number
+  onViewAll?: () => void
+  onSignOut?: () => void
   setStatus: SetStatus
 }
 
@@ -66,11 +66,8 @@ export interface CashOutScreenProps {
 
 export interface ReceiveScreenProps {
   fiberId: string
-  /** Newest incoming payment seen by the app; a new one flips the card to show it. */
-  incoming?: Tx | null
   ngnPerUsd: number
   rateIsDemo: boolean
-  /** Called when the invoice is paid, to reload balance and history. */
   onPaid: () => void
   onBack: () => void
   setStatus: SetStatus
@@ -78,10 +75,6 @@ export interface ReceiveScreenProps {
 
 export interface SendScreenProps {
   balanceUSD: number
-  /** The sender's own ztr_ ID, to stop self-sends and draw the preview. */
-  fiberId?: string
-  /** Used for the recent-recipient chips. */
-  history?: Tx[]
   ngnPerUsd?: number
   rateIsDemo?: boolean
   onDone: (balanceUSD: number) => void
@@ -103,4 +96,13 @@ export interface InvoiceBoxProps {
 
 export interface PayPageProps {
   fiberId: string
+}
+
+export interface VaultsScreenProps {
+  balanceUSD: number
+  vaults: Vault[]
+  ngnPerUsd: number
+  onChanged: (balanceUSD: number, vaults: Vault[]) => void
+  onBack: () => void
+  setStatus: SetStatus
 }
