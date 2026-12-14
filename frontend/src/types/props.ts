@@ -1,27 +1,27 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes } from 'react'
-import type { FaucetInfo, FiberAsset, FiberInvoice, Tx, User, Vault } from '@zitere/shared'
-import type { OtpSession, SetStatus } from './app'
-
-/* ---------- ui ---------- */
-
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary'
-}
-
-export type InputProps = InputHTMLAttributes<HTMLInputElement>
+import type {
+  FaucetInfo,
+  FiberAsset,
+  FiberInvoice,
+  SetStatus,
+  Tx,
+  User,
+  Vault,
+} from './index'
 
 /* ---------- screens ---------- */
 
 export interface EmailScreenProps {
-  onSent: (session: OtpSession) => void
+  onSent: (email: string, codeLength: number, resendAfterSeconds: number) => void
   setStatus: SetStatus
 }
 
 export interface OtpScreenProps {
-  session: OtpSession
-  onResent: (session: OtpSession) => void
-  onChangeEmail: () => void
-  onVerified: (user: User) => void
+  email: string
+  codeLength: number
+  resendAfterSeconds: number
+  sentAt: number
+  onVerified: () => void
+  onBack: () => void
   setStatus: SetStatus
 }
 
@@ -41,6 +41,7 @@ export interface WalletScreenProps {
   onSend: () => void
   onTill?: () => void
   onVaults?: () => void
+  onBatchPay?: () => void
   vaultedUSD?: number
   onViewAll?: () => void
   onSignOut?: () => void
@@ -66,10 +67,9 @@ export interface CashOutScreenProps {
 
 export interface ReceiveScreenProps {
   fiberId: string
-  /** Newest incoming payment seen by the app; a new one flips the card to show it. */
-  incoming?: Tx | null
-  ngnPerUsd: number
-  rateIsDemo: boolean
+  incoming?: Tx
+  ngnPerUsd?: number
+  rateIsDemo?: boolean
   onPaid: () => void
   onBack: () => void
   setStatus: SetStatus
@@ -109,6 +109,15 @@ export interface VaultsScreenProps {
   vaults: Vault[]
   ngnPerUsd: number
   onChanged: (balanceUSD: number, vaults: Vault[]) => void
+  onBack: () => void
+  setStatus: SetStatus
+}
+
+export interface BatchPayScreenProps {
+  balanceUSD: number
+  ngnPerUsd: number
+  rateIsDemo: boolean
+  onDone: (balanceUSD: number) => void
   onBack: () => void
   setStatus: SetStatus
 }
