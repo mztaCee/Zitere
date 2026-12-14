@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Tx } from '../types'
-import { BankIcon, PlusIcon, ReceiveIcon, SendIcon } from './icons'
+import { BankIcon, PlusIcon, ReceiveIcon, SendIcon, ShieldIcon } from './icons'
 
 const ICON: Record<Tx['type'], ReactNode> = {
   'add-money': <PlusIcon />,
   'cash-out': <BankIcon />,
   send: <SendIcon />,
   receive: <ReceiveIcon />,
+  'vault-in': <ShieldIcon />,
+  'vault-out': <ShieldIcon />,
 }
 
 const TILE: Record<Tx['type'], string> = {
@@ -15,6 +17,8 @@ const TILE: Record<Tx['type'], string> = {
   'cash-out': 'bg-amber-50 text-amber-600',
   send: 'bg-slate-100 text-slate-700',
   receive: 'bg-emerald-50 text-emerald-600',
+  'vault-in': 'bg-violet-50 text-violet-600',
+  'vault-out': 'bg-violet-50 text-violet-600',
 }
 
 const LABEL: Record<Tx['type'], string> = {
@@ -22,11 +26,13 @@ const LABEL: Record<Tx['type'], string> = {
   'cash-out': 'Cashed out',
   send: 'Sent',
   receive: 'Received',
+  'vault-in': 'Locked in vault',
+  'vault-out': 'Unlocked from vault',
 }
 
 export function TxRow({ tx }: { tx: Tx }) {
   const [open, setOpen] = useState(false)
-  const incoming = tx.type === 'add-money' || tx.type === 'receive'
+  const incoming = tx.type === 'add-money' || tx.type === 'receive' || tx.type === 'vault-out'
   const hasDetail = Boolean(tx.paymentHash || tx.onFiber || tx.note || tx.counterparty)
 
   return (
@@ -60,7 +66,6 @@ export function TxRow({ tx }: { tx: Tx }) {
               </span>
             ) : null}
             {tx.status !== 'success' ? <span className="ml-1.5 text-amber-600">{tx.status}</span> : null}
-            
           </p>
         </div>
         <span
