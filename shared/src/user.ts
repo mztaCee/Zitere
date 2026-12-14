@@ -14,16 +14,6 @@ export interface User {
   username?: string;
 }
 
-/** A named pocket of dollars locked out of the spendable balance. */
-export interface Vault {
-  id: string;
-  name: string;
-  amountUSD: number;
-  createdAt: string;
-  /** ISO date; withdraw blocked until this day when set. */
-  unlockAt?: string;
-}
-
 export type TxType = 'add-money' | 'cash-out' | 'send' | 'receive' | 'vault-in' | 'vault-out';
 export type TxStatus = 'pending' | 'success' | 'failed';
 
@@ -34,11 +24,24 @@ export interface Tx {
   amountUSD: number;
   status: TxStatus;
   createdAt: string;
-  /** Who the money went to / came from: a ztr_ ID, "Fiber Network", "OPay", or a vault name. */
+  /** Who the money went to / came from: a ztr_ ID, "Fiber Network", "OPay". */
   counterparty?: string;
   /** Fiber payment hash, for payments that went over Fiber. */
   paymentHash?: string;
   /** True when the money moved on Fiber Network (not inside Zitere). */
   onFiber?: boolean;
   note?: string;
+}
+
+/**
+ * A locked savings vault. Balance is separate from the spendable wallet balance.
+ * Optional unlockAt enforces a time lock before withdraw.
+ */
+export interface Vault {
+  id: string;
+  name: string;
+  balanceUSD: number;
+  createdAt: string;
+  /** ISO date when funds become withdrawable. Omit for open vaults. */
+  unlockAt?: string;
 }
