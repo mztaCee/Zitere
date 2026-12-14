@@ -133,6 +133,35 @@ export interface SendRequest {
 
 export type SendResponse = ApiResult<{ balanceUSD: number; tx: Tx }>;
 
+/* ---------- POST /api/batch-send (signed in) ---------- */
+
+/** One row in a payroll / batch payment. Only ztr_ recipients (not Fiber invoices). */
+export interface BatchPayment {
+  to: string;
+  amountUSD: number;
+}
+
+export interface BatchSendRequest {
+  payments: BatchPayment[];
+}
+
+export interface BatchPaymentResult {
+  index: number;
+  to: string;
+  amountUSD: number;
+  success: boolean;
+  message: string;
+  tx?: Tx;
+}
+
+export type BatchSendResponse = ApiResult<{
+  balanceUSD: number;
+  results: BatchPaymentResult[];
+  sentCount: number;
+  failedCount: number;
+  totalSentUSD: number;
+}>;
+
 /* ---------- POST /api/faucet (signed in, testnet) ---------- */
 
 /** Testnet test dollars, paid to the user's ztr_ identity over Fiber by a second Fiber node. */
@@ -183,7 +212,6 @@ export interface PayInvoiceRequest {
 
 export type PayInvoiceResponse = ApiResult<{ invoice: FiberInvoice }>;
 
-
 /* ---------- Vaults ---------- */
 
 export interface CreateVaultRequest {
@@ -215,6 +243,7 @@ export interface ApiRoutes {
   '/api/cash-out': { req: CashOutRequest; res: CashOutResponse };
   '/api/receive': { req: ReceiveRequest; res: ReceiveResponse };
   '/api/send': { req: SendRequest; res: SendResponse };
+  '/api/batch-send': { req: BatchSendRequest; res: BatchSendResponse };
   '/api/faucet': { req: Record<string, never>; res: FaucetResponse };
   '/api/logout': { req: Record<string, never>; res: ApiResult<object> };
   '/api/profile': { req: ProfileRequest; res: ProfileResponse };
