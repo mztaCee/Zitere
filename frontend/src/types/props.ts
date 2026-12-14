@@ -66,6 +66,8 @@ export interface CashOutScreenProps {
 
 export interface ReceiveScreenProps {
   fiberId: string
+  /** Newest incoming payment seen by the app; a new one flips the card to show it. */
+  incoming?: Tx | null
   ngnPerUsd: number
   rateIsDemo: boolean
   onPaid: () => void
@@ -75,6 +77,10 @@ export interface ReceiveScreenProps {
 
 export interface SendScreenProps {
   balanceUSD: number
+  /** The sender's own ztr_ ID, to stop self-sends and draw the preview. */
+  fiberId?: string
+  /** Used for the recent-recipient chips. */
+  history?: Tx[]
   ngnPerUsd?: number
   rateIsDemo?: boolean
   onDone: (balanceUSD: number) => void
