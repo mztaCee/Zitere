@@ -155,6 +155,8 @@ export default function WalletScreen({
   onReceive,
   onSend,
   onTill,
+  onVaults,
+  vaultedUSD = 0,
   onViewAll,
   setStatus,
 }: WalletScreenProps) {
@@ -178,6 +180,7 @@ export default function WalletScreen({
   const ngn = hidden ? MASK : `₦${Math.round(balanceUSD * ngnPerUsd).toLocaleString('en-NG')}`
   const rate = `$1 = ₦${ngnPerUsd.toLocaleString('en-NG')}`
   const canClaim = Boolean(faucet && faucet.amountUSD > 0)
+  const vaulted = hidden ? MASK : `$${vaultedUSD.toFixed(2)}`
 
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -253,6 +256,16 @@ export default function WalletScreen({
               icon={<QrIcon />}
               gradient="from-slate-700 to-slate-950 shadow-slate-900/30"
               onClick={onTill}
+            />
+          ) : null}
+          {onVaults ? (
+            <QuickTile
+              title="Savings vaults"
+              detail={vaultedUSD > 0 ? `${vaulted} locked away` : 'Lock dollars away from everyday spending.'}
+              icon={<ShieldIcon />}
+              gradient="from-indigo-500 to-violet-700 shadow-violet-500/30"
+              onClick={onVaults}
+              cta="Open vaults"
             />
           ) : null}
           <QuickTile
