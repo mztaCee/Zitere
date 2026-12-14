@@ -8,8 +8,10 @@ import type {
   MeResponse,
   PayInvoiceResponse,
   PayProfileResponse,
+  CreateVaultResponse,
   ProfileResponse,
   ReceiveResponse,
+  VaultMoveResponse,
   SendOtpResponse,
   SendResponse,
   UsernameCheckResponse,
@@ -116,3 +118,14 @@ export function payLink(fiberId: string, request?: { amountUSD?: number; note?: 
 }
 
 export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/* ---------- vaults ---------- */
+
+export const createVault = (name: string, unlockAt?: string): Promise<CreateVaultResponse> =>
+  post('/api/vaults', { name, ...(unlockAt ? { unlockAt } : {}) })
+
+export const depositVault = (vaultId: string, amountUSD: number): Promise<VaultMoveResponse> =>
+  post('/api/vaults/deposit', { vaultId, amountUSD })
+
+export const withdrawVault = (vaultId: string, amountUSD: number): Promise<VaultMoveResponse> =>
+  post('/api/vaults/withdraw', { vaultId, amountUSD })

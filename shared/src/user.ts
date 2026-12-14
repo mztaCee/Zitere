@@ -14,7 +14,7 @@ export interface User {
   username?: string;
 }
 
-export type TxType = 'add-money' | 'cash-out' | 'send' | 'receive';
+export type TxType = 'add-money' | 'cash-out' | 'send' | 'receive' | 'vault-in' | 'vault-out';
 export type TxStatus = 'pending' | 'success' | 'failed';
 
 /** One entry in a user's history. */
@@ -31,4 +31,17 @@ export interface Tx {
   /** True when the money moved on Fiber Network (not inside Zitere). */
   onFiber?: boolean;
   note?: string;
+}
+
+/**
+ * A locked savings vault. Balance is separate from the spendable wallet balance.
+ * Optional unlockAt enforces a time lock before withdraw.
+ */
+export interface Vault {
+  id: string;
+  name: string;
+  balanceUSD: number;
+  createdAt: string;
+  /** ISO date when funds become withdrawable. Omit for open vaults. */
+  unlockAt?: string;
 }

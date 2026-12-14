@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes } from 'react'
-import type { FaucetInfo, FiberAsset, FiberInvoice, Tx, User } from '@zitere/shared'
+import type { FaucetInfo, FiberAsset, FiberInvoice, Tx, User, Vault } from '@zitere/shared'
 import type { OtpSession, SetStatus } from './app'
 
 /* ---------- ui ---------- */
@@ -32,7 +32,6 @@ export interface WalletScreenProps {
   asset: FiberAsset | null
   ngnPerUsd: number
   rateIsDemo: boolean
-  /** Testnet test-dollar faucet; null when it is off. */
   faucet: FaucetInfo | null
   claiming: boolean
   onGetTestDollars: () => void
@@ -40,10 +39,11 @@ export interface WalletScreenProps {
   onCashOut: () => void
   onReceive: () => void
   onSend: () => void
-  /** Opens merchant till (amount -> QR -> Fiber invoice). */
   onTill?: () => void
-  /** Opens the full transactions page. */
-  onViewAll: () => void
+  onVaults?: () => void
+  vaultedUSD?: number
+  onViewAll?: () => void
+  onSignOut?: () => void
   setStatus: SetStatus
 }
 
@@ -70,7 +70,6 @@ export interface ReceiveScreenProps {
   incoming?: Tx | null
   ngnPerUsd: number
   rateIsDemo: boolean
-  /** Called when the invoice is paid, to reload balance and history. */
   onPaid: () => void
   onBack: () => void
   setStatus: SetStatus
@@ -103,4 +102,13 @@ export interface InvoiceBoxProps {
 
 export interface PayPageProps {
   fiberId: string
+}
+
+export interface VaultsScreenProps {
+  balanceUSD: number
+  vaults: Vault[]
+  ngnPerUsd: number
+  onChanged: (balanceUSD: number, vaults: Vault[]) => void
+  onBack: () => void
+  setStatus: SetStatus
 }

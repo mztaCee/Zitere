@@ -1,4 +1,4 @@
-import type { Tx, User } from './user.js';
+import type { Tx, User, Vault } from './user.js';
 
 /* ---------- common ---------- */
 
@@ -62,6 +62,8 @@ export type MeResponse = ApiResult<{
   rateUpdatedAt?: string | null;
   /** Test-dollar faucet for this user; null when the faucet is off. */
   faucet: FaucetInfo | null;
+  /** Locked savings vaults owned by this user. */
+  vaults: Vault[];
 }>;
 
 /** The testnet asset Zitere uses as "dollars" on Fiber. 1 unit = $1 in this demo. */
@@ -181,6 +183,28 @@ export interface PayInvoiceRequest {
 
 export type PayInvoiceResponse = ApiResult<{ invoice: FiberInvoice }>;
 
+
+/* ---------- Vaults ---------- */
+
+export interface CreateVaultRequest {
+  name: string;
+  /** Optional ISO date; funds cannot be withdrawn before this time. */
+  unlockAt?: string;
+}
+
+export type CreateVaultResponse = ApiResult<{ vault: Vault; vaults: Vault[] }>;
+
+export interface VaultMoveRequest {
+  amountUSD: number;
+}
+
+export type VaultMoveResponse = ApiResult<{
+  balanceUSD: number;
+  vault: Vault;
+  vaults: Vault[];
+  tx: Tx;
+}>;
+
 /* ---------- route map ---------- */
 
 /** Request/response pair for each POST endpoint, keyed by path. */
@@ -194,6 +218,9 @@ export interface ApiRoutes {
   '/api/faucet': { req: Record<string, never>; res: FaucetResponse };
   '/api/logout': { req: Record<string, never>; res: ApiResult<object> };
   '/api/profile': { req: ProfileRequest; res: ProfileResponse };
+  '/api/vaults': { req: CreateVaultRequest; res: CreateVaultResponse };
+  '/api/vaults/deposit': { req: VaultMoveRequest & { vaultId: string }; res: VaultMoveResponse };
+  '/api/vaults/withdraw': { req: VaultMoveRequest & { vaultId: string }; res: VaultMoveResponse };
 }
 
 export type ApiPath = keyof ApiRoutes;

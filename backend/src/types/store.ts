@@ -1,4 +1,4 @@
-import type { Tx, User } from '@zitere/shared';
+import type { Tx, User, Vault } from '@zitere/shared';
 
 /** A signed-in session. Stored under the SHA-256 of its token, never the token itself. */
 export interface Session {
@@ -21,7 +21,7 @@ export interface StoredInvoice {
   label?: string;
 }
 
-/** In-memory snapshot of the SQLite store (users, sessions, invoices, history). */
+/** In-memory snapshot of the SQLite store (users, sessions, invoices, history, vaults). */
 export interface Data {
   users: Record<string, User>;
   sessions: Record<string, Session>;
@@ -29,4 +29,6 @@ export interface Data {
   invoices: Record<string, StoredInvoice>;
   /** Keyed by email, newest first. */
   history: Record<string, Tx[]>;
+  /** Keyed by email. */
+  vaults: Record<string, Vault[]>;
 }

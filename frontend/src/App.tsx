@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { notify, statusToast } from './notify'
-import type { FaucetInfo, FiberAsset, MeResponse, OtpSession, Screen, Tx, User } from './types'
+import type { FaucetInfo, FiberAsset, MeResponse, OtpSession, Screen, Tx, User, Vault } from './types'
 import { BASE, claimFaucet, getToken, logout, me } from './api'
 import EmailScreen from './components/EmailScreen'
 import OtpScreen from './components/OtpScreen'
@@ -10,6 +10,7 @@ import CashOutScreen from './components/CashOutScreen'
 import ReceiveScreen from './components/ReceiveScreen'
 import SendScreen from './components/SendScreen'
 import TillScreen from './components/TillScreen'
+import VaultsScreen from './components/VaultsScreen'
 import ProfileSetupScreen from './components/ProfileSetupScreen'
 import SettingsScreen from './components/SettingsScreen'
 import PayPage from './components/PayPage'
@@ -81,6 +82,7 @@ export default function App() {
   const [ngnPerUsd, setNgnPerUsd] = useState(1600)
   const [rateIsDemo, setRateIsDemo] = useState(true)
   const [faucet, setFaucet] = useState<FaucetInfo | null>(null)
+  const [vaults, setVaults] = useState<Vault[]>([])
   const [claiming, setClaiming] = useState(false)
   const setStatus = statusToast
   /** Receive txs already seen, so only new ones pop a toast. null until the first load. */
@@ -103,6 +105,7 @@ export default function App() {
     setEmail(data.user.email)
     setUser(data.user)
     setHistory(data.history)
+    setVaults(data.vaults ?? [])
     const incoming = data.history.filter((tx) => tx.type === 'receive' && tx.status === 'success')
     if (seen.current) {
       const fresh = incoming.filter((t) => !seen.current!.has(t.id))
@@ -233,6 +236,8 @@ export default function App() {
       </AuthShell>
     )
 
+  const vaultedUSD = vaults.reduce((sum, v) => sum + v.balanceUSD, 0)
+
   return (
     <DashboardLayout
       screen={screen}
@@ -261,6 +266,8 @@ export default function App() {
           onReceive={() => go('receive')}
           onSend={() => go('send')}
           onTill={() => go('till')}
+          onVaults={() => go('vaults')}
+          vaultedUSD={vaultedUSD}
           onViewAll={() => go('transactions')}
         />
       )}
@@ -318,6 +325,19 @@ export default function App() {
             onPaid={() => void refresh()}
             onBack={backToWallet}
           />
+      )}
+      {screen === 'vaults' && (
+        <VaultsScreen
+          balanceUSD={balanceUSD}
+          vaults={vaults}
+          ngnPerUsd={ngnPerUsd}
+          onChanged={(nextBalance, nextVaults) => {
+            setBalanceUSD(nextBalance)
+            setVaults(nextVaults)
+          }}
+          onBack={backToWallet}
+          setStatus={setStatus}
+        />
       )}
       {screen === 'settings' && (
         <SettingsScreen

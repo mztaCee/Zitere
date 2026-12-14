@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import type { Tx } from '@zitere/shared';
+import type { Tx, Vault } from '@zitere/shared';
 import { DATA_FILE } from './config.js';
 import type { Data, StoredInvoice } from './types/index.js';
 
@@ -78,6 +78,15 @@ db.exec(`
     note TEXT
   );
   CREATE INDEX IF NOT EXISTS history_email_seq ON history(email, seq DESC);
+  CREATE TABLE IF NOT EXISTS vaults (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL,
+    name TEXT NOT NULL,
+    balance_cents INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    unlock_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS vaults_email ON vaults(email);
 `);
 
 // Databases created before profiles (full name + username).
@@ -102,6 +111,10 @@ const insertTx = db.prepare(
   `INSERT INTO history (id, email, seq, type, amount_cents, status, created_at, counterparty, payment_hash, on_fiber, note)
    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 );
+const insertVault = db.prepare(
+  `INSERT INTO vaults (id, email, name, balance_cents, created_at, unlock_at)
+   VALUES (?, ?, ?, ?, ?, ?)`,
+);
 const markImported = db.prepare(`INSERT INTO meta (key, value) VALUES ('json_import', 'done')`);
 
 importLegacyJson();
@@ -119,28 +132,33 @@ function legacyJsonPath(file: string): string | null {
 }
 
 function cents(amount: number): number {
-  if (!Number.isFinite(amount)) return 0;
   return Math.round(amount * 100);
 }
 
-function dollars(amountCents: number): number {
-  return amountCents / 100;
+function dollars(centsValue: number): number {
+  return centsValue / 100;
 }
 
-interface UserRow {
+function str(value: string | undefined | null): string | null {
+  return value == null || value === '' ? null : value;
+}
+
+function rows<T>(sql: string): T[] {
+  return db.prepare(sql).all() as unknown as T[];
+}
+
+type UserRow = {
   email: string;
   balance_cents: number;
   created_at: string;
   fiber_id: string | null;
   full_name: string | null;
   username: string | null;
-}
-interface SessionRow {
-  token_hash: string;
-  email: string;
-  expires_at: number;
-}
-interface InvoiceRow {
+};
+
+type SessionRow = { token_hash: string; email: string; expires_at: number };
+
+type InvoiceRow = {
   payment_hash: string;
   email: string;
   fiber_id: string;
@@ -148,11 +166,12 @@ interface InvoiceRow {
   invoice: string;
   created_at: string;
   expires_at: string;
-  status: StoredInvoice['status'];
+  status: 'open' | 'paid' | 'expired';
   tx_id: string | null;
   label: string | null;
-}
-interface HistoryRow {
+};
+
+type HistoryRow = {
   id: string;
   email: string;
   seq: number;
@@ -164,15 +183,7 @@ interface HistoryRow {
   payment_hash: string | null;
   on_fiber: number | null;
   note: string | null;
-}
-
-function str(value: string | undefined): string | null {
-  return value ?? null;
-}
-
-function rows<T>(sql: string): T[] {
-  return db.prepare(sql).all() as unknown as T[];
-}
+};
 
 function readUsers(): Data['users'] {
   const users: Data['users'] = {};
@@ -240,12 +251,39 @@ function readHistory(): Data['history'] {
   return history;
 }
 
+type VaultRow = {
+  id: string;
+  email: string;
+  name: string;
+  balance_cents: number;
+  created_at: string;
+  unlock_at: string | null;
+};
+
+function readVaults(): Data['vaults'] {
+  const vaults: Data['vaults'] = {};
+  for (const row of rows<VaultRow>(
+    'SELECT id, email, name, balance_cents, created_at, unlock_at FROM vaults ORDER BY email, created_at',
+  )) {
+    const list = vaults[row.email] ??= [];
+    list.push({
+      id: row.id,
+      name: row.name,
+      balanceUSD: dollars(row.balance_cents),
+      createdAt: row.created_at,
+      ...(row.unlock_at ? { unlockAt: row.unlock_at } : {}),
+    });
+  }
+  return vaults;
+}
+
 export function readData(): Data {
   return {
     users: readUsers(),
     sessions: readSessions(),
     invoices: readInvoices(),
     history: readHistory(),
+    vaults: readVaults(),
   };
 }
 
@@ -253,10 +291,12 @@ export function writeData(data: Data): void {
   for (const user of Object.values(data.users)) user.balanceUSD = dollars(cents(user.balanceUSD));
   for (const inv of Object.values(data.invoices)) inv.amountUSD = dollars(cents(inv.amountUSD));
   for (const txs of Object.values(data.history)) for (const tx of txs) tx.amountUSD = dollars(cents(tx.amountUSD));
+  for (const list of Object.values(data.vaults ?? {})) for (const v of list) v.balanceUSD = dollars(cents(v.balanceUSD));
 
   db.exec('BEGIN IMMEDIATE');
   try {
     db.exec('DELETE FROM history');
+    db.exec('DELETE FROM vaults');
     db.exec('DELETE FROM invoices');
     db.exec('DELETE FROM sessions');
     db.exec('DELETE FROM users');
@@ -298,6 +338,18 @@ export function writeData(data: Data): void {
         );
       });
     }
+    for (const [email, list] of Object.entries(data.vaults ?? {})) {
+      for (const vault of list) {
+        insertVault.run(
+          vault.id,
+          email,
+          vault.name,
+          cents(vault.balanceUSD),
+          vault.createdAt,
+          vault.unlockAt ?? null,
+        );
+      }
+    }
     db.exec('COMMIT');
   } catch (err) {
     db.exec('ROLLBACK');
@@ -328,6 +380,13 @@ export function findByFiberId(data: Data, fiberId: string) {
   return Object.values(data.users).find((u) => u.fiberId === fiberId);
 }
 
+/** Ensure the vaults array for an email exists. */
+export function vaultsFor(data: Data, email: string): Vault[] {
+  if (!data.vaults) data.vaults = {};
+  if (!data.vaults[email]) data.vaults[email] = [];
+  return data.vaults[email];
+}
+
 function importLegacyJson(): void {
   const done = db.prepare(`SELECT value FROM meta WHERE key = 'json_import'`).get() as unknown as
     | { value: string }
@@ -349,12 +408,14 @@ function importLegacyJson(): void {
           }),
         ),
         history: raw.history ?? {},
+        vaults: raw.vaults ?? {},
       };
       const hasRows =
         Object.keys(data.users).length +
           Object.keys(data.sessions).length +
           Object.keys(data.invoices).length +
-          Object.keys(data.history).length >
+          Object.keys(data.history).length +
+          Object.keys(data.vaults).length >
         0;
       if (hasRows) {
         writeData(data);

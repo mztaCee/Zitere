@@ -19,7 +19,7 @@ import { asset, createUserInvoice, parseInvoice, payInvoice } from './fiber/paym
 import { claimTestDollars, faucetInfo } from './fiber/faucet.js';
 import { fiberRpc } from './fiber/rpc.js';
 import { otpProvider, normaliseEmail } from './otp/index.js';
-import { addTx, findByFiberId, findByUsername, findTx, readData, writeData } from './store.js';
+import { addTx, findByFiberId, findByUsername, findTx, readData, writeData, vaultsFor } from './store.js';
 import { cleanName, cleanUsername, nameError, usernameError } from './profile.js';
 import type { ApiRequest, ApiResponse, AuthedResponse } from './types/index.js';
 
@@ -168,6 +168,7 @@ api.get('/me', requireAuth, (_req, res: Response<MeResponse, { email: string }>)
     asset: asset(),
     ...rateFields(),
     faucet: faucetInfo(user.email),
+    vaults: data.vaults[user.email] ?? [],
   });
 });
 
@@ -565,4 +566,113 @@ api.post('/send', requireAuth, async (req: ApiRequest<'/api/send'>, res: AuthedR
   writeData(data);
   if (ok) res.json({ success: true, balanceUSD: from.balanceUSD, tx });
   else res.json({ success: false, message: 'The Fiber payment did not go through. Your money was returned.' });
+});
+
+/* ---------- savings vaults ---------- */
+
+function cleanVaultName(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const name = raw.trim().slice(0, 40);
+  return name.length >= 1 ? name : null;
+}
+
+function parseUnlock(raw: unknown): string | undefined {
+  if (typeof raw !== 'string' || !raw) return undefined;
+  const d = Date.parse(raw);
+  if (!Number.isFinite(d) || d <= Date.now()) return undefined;
+  return new Date(d).toISOString();
+}
+
+api.post('/vaults', requireAuth, (req: ApiRequest<'/api/vaults'>, res: AuthedResponse<'/api/vaults'>) => {
+  const name = cleanVaultName(req.body.name);
+  if (!name) {
+    res.json({ success: false, message: 'Give the vault a name' });
+    return;
+  }
+  const unlockAt = parseUnlock(req.body.unlockAt);
+  const data = readData();
+  const email = res.locals.email;
+  if (!data.users[email]) {
+    res.status(401).json({ success: false, message: 'Please sign in again' });
+    return;
+  }
+  const list = vaultsFor(data, email);
+  const vault = {
+    id: crypto.randomUUID(),
+    name,
+    balanceUSD: 0,
+    createdAt: new Date().toISOString(),
+    ...(unlockAt ? { unlockAt } : {}),
+  };
+  list.push(vault);
+  writeData(data);
+  res.json({ success: true, vault, vaults: list });
+});
+
+api.post('/vaults/deposit', requireAuth, (req: ApiRequest<'/api/vaults/deposit'>, res: AuthedResponse<'/api/vaults/deposit'>) => {
+  const amount = usd(req.body.amountUSD);
+  const vaultId = typeof req.body.vaultId === 'string' ? req.body.vaultId : '';
+  if (!amount) {
+    res.json({ success: false, message: `Enter an amount between $0.01 and $${MAX_USD}` });
+    return;
+  }
+  const data = readData();
+  const email = res.locals.email;
+  const user = data.users[email];
+  const vault = vaultsFor(data, email).find((v) => v.id === vaultId);
+  if (!user || !vault) {
+    res.json({ success: false, message: 'Vault not found' });
+    return;
+  }
+  if (amount > user.balanceUSD) {
+    res.json({ success: false, message: 'Not enough balance' });
+    return;
+  }
+  user.balanceUSD = Math.round((user.balanceUSD - amount) * 100) / 100;
+  vault.balanceUSD = Math.round((vault.balanceUSD + amount) * 100) / 100;
+  const tx = addTx(data, email, {
+    type: 'vault-in',
+    amountUSD: amount,
+    status: 'success',
+    counterparty: vault.name,
+    note: `Moved into vault “${vault.name}”`,
+  });
+  writeData(data);
+  res.json({ success: true, balanceUSD: user.balanceUSD, vault, vaults: data.vaults[email], tx });
+});
+
+api.post('/vaults/withdraw', requireAuth, (req: ApiRequest<'/api/vaults/withdraw'>, res: AuthedResponse<'/api/vaults/withdraw'>) => {
+  const amount = usd(req.body.amountUSD);
+  const vaultId = typeof req.body.vaultId === 'string' ? req.body.vaultId : '';
+  if (!amount) {
+    res.json({ success: false, message: `Enter an amount between $0.01 and $${MAX_USD}` });
+    return;
+  }
+  const data = readData();
+  const email = res.locals.email;
+  const user = data.users[email];
+  const vault = vaultsFor(data, email).find((v) => v.id === vaultId);
+  if (!user || !vault) {
+    res.json({ success: false, message: 'Vault not found' });
+    return;
+  }
+  if (vault.unlockAt && Date.parse(vault.unlockAt) > Date.now()) {
+    res.json({ success: false, message: `Locked until ${new Date(vault.unlockAt).toLocaleString()}` });
+    return;
+  }
+  if (amount > vault.balanceUSD) {
+    res.json({ success: false, message: 'Not enough in this vault' });
+    return;
+  }
+  vault.balanceUSD = Math.round((vault.balanceUSD - amount) * 100) / 100;
+  user.balanceUSD = Math.round((user.balanceUSD + amount) * 100) / 100;
+  const tx = addTx(data, email, {
+    type: 'vault-out',
+    amountUSD: amount,
+    status: 'success',
+    counterparty: vault.name,
+    note: `Withdrew from vault “${vault.name}”`,
+  });
+  writeData(data);
+  res.json({ success: true, balanceUSD: user.balanceUSD, vault, vaults: data.vaults[email], tx });
 });
