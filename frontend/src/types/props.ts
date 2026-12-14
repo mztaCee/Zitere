@@ -1,27 +1,27 @@
-import type {
-  FaucetInfo,
-  FiberAsset,
-  FiberInvoice,
-  SetStatus,
-  Tx,
-  User,
-  Vault,
-} from './index'
+import type { ButtonHTMLAttributes, InputHTMLAttributes } from 'react'
+import type { FaucetInfo, FiberAsset, FiberInvoice, Tx, User, Vault } from '@zitere/shared'
+import type { OtpSession, SetStatus } from './app'
+
+/* ---------- ui ---------- */
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary'
+}
+
+export type InputProps = InputHTMLAttributes<HTMLInputElement>
 
 /* ---------- screens ---------- */
 
 export interface EmailScreenProps {
-  onSent: (email: string, codeLength: number, resendAfterSeconds: number) => void
+  onSent: (session: OtpSession) => void
   setStatus: SetStatus
 }
 
 export interface OtpScreenProps {
-  email: string
-  codeLength: number
-  resendAfterSeconds: number
-  sentAt: number
-  onVerified: () => void
-  onBack: () => void
+  session: OtpSession
+  onResent: (session: OtpSession) => void
+  onChangeEmail: () => void
+  onVerified: (user: User) => void
   setStatus: SetStatus
 }
 
@@ -67,9 +67,10 @@ export interface CashOutScreenProps {
 
 export interface ReceiveScreenProps {
   fiberId: string
-  incoming?: Tx
-  ngnPerUsd?: number
-  rateIsDemo?: boolean
+  /** Newest incoming payment seen by the app; a new one flips the card to show it. */
+  incoming?: Tx | null
+  ngnPerUsd: number
+  rateIsDemo: boolean
   onPaid: () => void
   onBack: () => void
   setStatus: SetStatus
@@ -115,8 +116,9 @@ export interface VaultsScreenProps {
 
 export interface BatchPayScreenProps {
   balanceUSD: number
+  fiberId?: string
   ngnPerUsd: number
-  rateIsDemo: boolean
+  rateIsDemo?: boolean
   onDone: (balanceUSD: number) => void
   onBack: () => void
   setStatus: SetStatus
