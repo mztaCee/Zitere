@@ -12,6 +12,7 @@ export type Screen =
   | 'till'
   | 'setup'
   | 'settings'
+  | 'vaults'
 
 /** Sets the status line under the card. Pass '' to clear it. */
 export type SetStatus = (message: string) => void

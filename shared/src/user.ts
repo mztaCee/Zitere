@@ -14,7 +14,17 @@ export interface User {
   username?: string;
 }
 
-export type TxType = 'add-money' | 'cash-out' | 'send' | 'receive';
+/** A named pocket of dollars locked out of the spendable balance. */
+export interface Vault {
+  id: string;
+  name: string;
+  amountUSD: number;
+  createdAt: string;
+  /** ISO date; withdraw blocked until this day when set. */
+  unlockAt?: string;
+}
+
+export type TxType = 'add-money' | 'cash-out' | 'send' | 'receive' | 'vault-in' | 'vault-out';
 export type TxStatus = 'pending' | 'success' | 'failed';
 
 /** One entry in a user's history. */
@@ -24,7 +34,7 @@ export interface Tx {
   amountUSD: number;
   status: TxStatus;
   createdAt: string;
-  /** Who the money went to / came from: a ztr_ ID, "Fiber Network", "OPay". */
+  /** Who the money went to / came from: a ztr_ ID, "Fiber Network", "OPay", or a vault name. */
   counterparty?: string;
   /** Fiber payment hash, for payments that went over Fiber. */
   paymentHash?: string;
