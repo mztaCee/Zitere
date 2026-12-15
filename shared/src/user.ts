@@ -14,7 +14,16 @@ export interface User {
   username?: string;
 }
 
-export type TxType = 'add-money' | 'cash-out' | 'send' | 'receive' | 'vault-in' | 'vault-out';
+export type TxType =
+  | 'add-money'
+  | 'cash-out'
+  | 'send'
+  | 'receive'
+  | 'vault-in'
+  | 'vault-out'
+  | 'escrow-lock'
+  | 'escrow-release'
+  | 'escrow-refund';
 export type TxStatus = 'pending' | 'success' | 'failed';
 
 /** One entry in a user's history. */
@@ -44,4 +53,19 @@ export interface Vault {
   createdAt: string;
   /** ISO date when funds become withdrawable. Omit for open vaults. */
   unlockAt?: string;
+}
+
+export type EscrowStatus = 'funded' | 'released' | 'refunded';
+
+/** An escrow as the signed-in user sees it. The other party's email is not included. */
+export interface Escrow {
+  id: string;
+  amountUSD: number;
+  status: EscrowStatus;
+  createdAt: string;
+  /** Whether this user funded it or is the one waiting to be paid. */
+  role: 'payer' | 'payee';
+  /** The other party's ztr_ ID. */
+  counterparty: string;
+  note?: string;
 }

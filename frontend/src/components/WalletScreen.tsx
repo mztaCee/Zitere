@@ -158,6 +158,7 @@ export default function WalletScreen({
   onTill,
   onVaults,
   onBatchPay,
+  onEscrow,
   vaultedUSD = 0,
   onViewAll,
   setStatus,
@@ -268,6 +269,16 @@ export default function WalletScreen({
               gradient="from-indigo-500 to-violet-700 shadow-violet-500/30"
               onClick={onVaults}
               cta="Open vaults"
+            />
+          ) : null}
+          {onEscrow ? (
+            <QuickTile
+              title="Escrow"
+              detail="Lock dollars for a seller. Release when the work is done."
+              icon={<ShieldIcon />}
+              gradient="from-amber-500 to-orange-700 shadow-orange-500/30"
+              onClick={onEscrow}
+              cta="Open escrow"
             />
           ) : null}
           {onBatchPay ? (

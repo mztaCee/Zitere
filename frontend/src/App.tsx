@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { notify, statusToast } from './notify'
-import type { FaucetInfo, FiberAsset, MeResponse, OtpSession, Screen, Tx, User, Vault } from './types'
+import type { FaucetInfo, FiberAsset, MeResponse, OtpSession, Screen, Tx, User, Vault, Escrow } from './types'
 import { BASE, claimFaucet, getToken, logout, me } from './api'
 import EmailScreen from './components/EmailScreen'
 import OtpScreen from './components/OtpScreen'
@@ -12,6 +12,7 @@ import SendScreen from './components/SendScreen'
 import TillScreen from './components/TillScreen'
 import VaultsScreen from './components/VaultsScreen'
 import BatchPayScreen from './components/BatchPayScreen'
+import EscrowScreen from './components/EscrowScreen'
 import ProfileSetupScreen from './components/ProfileSetupScreen'
 import SettingsScreen from './components/SettingsScreen'
 import PayPage from './components/PayPage'
@@ -84,6 +85,7 @@ export default function App() {
   const [rateIsDemo, setRateIsDemo] = useState(true)
   const [faucet, setFaucet] = useState<FaucetInfo | null>(null)
   const [vaults, setVaults] = useState<Vault[]>([])
+  const [escrows, setEscrows] = useState<Escrow[]>([])
   const [claiming, setClaiming] = useState(false)
   const setStatus = statusToast
   /** Receive txs already seen, so only new ones pop a toast. null until the first load. */
@@ -107,6 +109,7 @@ export default function App() {
     setUser(data.user)
     setHistory(data.history)
     setVaults(data.vaults ?? [])
+    setEscrows(data.escrows ?? [])
     const incoming = data.history.filter((tx) => tx.type === 'receive' && tx.status === 'success')
     if (seen.current) {
       const fresh = incoming.filter((t) => !seen.current!.has(t.id))
@@ -268,6 +271,7 @@ export default function App() {
           onSend={() => go('send')}
           onTill={() => go('till')}
           onVaults={() => go('vaults')}
+          onEscrow={() => go('escrow')}
           onBatchPay={() => go('batch-pay')}
           vaultedUSD={vaultedUSD}
           onViewAll={() => go('transactions')}
@@ -350,6 +354,21 @@ export default function App() {
           setStatus={setStatus}
           onDone={(next) => {
             setBalanceUSD(next)
+            void refresh()
+          }}
+          onBack={backToWallet}
+        />
+      )}
+      {screen === 'escrow' && (
+        <EscrowScreen
+          balanceUSD={balanceUSD}
+          escrows={escrows}
+          ngnPerUsd={ngnPerUsd}
+          rateIsDemo={rateIsDemo}
+          setStatus={setStatus}
+          onChanged={(nextBalance, nextEscrows) => {
+            setBalanceUSD(nextBalance)
+            setEscrows(nextEscrows)
             void refresh()
           }}
           onBack={backToWallet}

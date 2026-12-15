@@ -10,6 +10,9 @@ const ICON: Record<Tx['type'], ReactNode> = {
   receive: <ReceiveIcon />,
   'vault-in': <ShieldIcon />,
   'vault-out': <ShieldIcon />,
+  'escrow-lock': <ShieldIcon />,
+  'escrow-release': <SendIcon />,
+  'escrow-refund': <ReceiveIcon />,
 }
 
 const TILE: Record<Tx['type'], string> = {
@@ -19,6 +22,9 @@ const TILE: Record<Tx['type'], string> = {
   receive: 'bg-emerald-50 text-emerald-600',
   'vault-in': 'bg-violet-50 text-violet-600',
   'vault-out': 'bg-violet-50 text-violet-600',
+  'escrow-lock': 'bg-amber-50 text-amber-700',
+  'escrow-release': 'bg-emerald-50 text-emerald-600',
+  'escrow-refund': 'bg-slate-100 text-slate-700',
 }
 
 const LABEL: Record<Tx['type'], string> = {
@@ -28,11 +34,19 @@ const LABEL: Record<Tx['type'], string> = {
   receive: 'Received',
   'vault-in': 'Locked in vault',
   'vault-out': 'Unlocked from vault',
+  'escrow-lock': 'Locked in escrow',
+  'escrow-release': 'Escrow released',
+  'escrow-refund': 'Escrow refunded',
 }
 
 export function TxRow({ tx }: { tx: Tx }) {
   const [open, setOpen] = useState(false)
-  const incoming = tx.type === 'add-money' || tx.type === 'receive' || tx.type === 'vault-out'
+  const incoming =
+    tx.type === 'add-money' ||
+    tx.type === 'receive' ||
+    tx.type === 'vault-out' ||
+    tx.type === 'escrow-refund' ||
+    (tx.type === 'escrow-release' && tx.amountUSD > 0)
   const hasDetail = Boolean(tx.paymentHash || tx.onFiber || tx.note || tx.counterparty)
 
   return (

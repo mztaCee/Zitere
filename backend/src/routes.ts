@@ -10,6 +10,7 @@ import type {
   PayProfileResponse,
   User,
   UsernameCheckResponse,
+  Escrow,
 } from '@zitere/shared';
 import { bearer, createSession, deleteSession, requireAuth } from './auth.js';
 import { OTP, fiberEnabled } from './config.js';
@@ -21,7 +22,7 @@ import { fiberRpc } from './fiber/rpc.js';
 import { otpProvider, normaliseEmail } from './otp/index.js';
 import { addTx, findByFiberId, findByUsername, findTx, readData, writeData, vaultsFor } from './store.js';
 import { cleanName, cleanUsername, nameError, usernameError } from './profile.js';
-import type { ApiRequest, ApiResponse, AuthedResponse } from './types/index.js';
+import type { ApiRequest, ApiResponse, AuthedResponse, StoredEscrow } from './types/index.js';
 
 /** Largest single amount in this demo, in dollars. */
 const MAX_USD = 1000;
@@ -169,6 +170,7 @@ api.get('/me', requireAuth, (_req, res: Response<MeResponse, { email: string }>)
     ...rateFields(),
     faucet: faucetInfo(user.email),
     vaults: data.vaults[user.email] ?? [],
+    escrows: escrowsFor(data.escrows ?? [], user.email),
   });
 });
 
@@ -776,4 +778,155 @@ api.post('/vaults/withdraw', requireAuth, (req: ApiRequest<'/api/vaults/withdraw
   });
   writeData(data);
   res.json({ success: true, balanceUSD: user.balanceUSD, vault, vaults: data.vaults[email], tx });
+});
+
+/* ---------- escrow ---------- */
+
+function cleanNote(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const note = raw.trim().slice(0, 80);
+  return note.length ? note : undefined;
+}
+
+function escrowsFor(list: StoredEscrow[], email: string): Escrow[] {
+  return list
+    .filter((e) => e.payerEmail === email || e.payeeEmail === email)
+    .map((e) => {
+      const payer = e.payerEmail === email;
+      return {
+        id: e.id,
+        amountUSD: e.amountUSD,
+        status: e.status,
+        createdAt: e.createdAt,
+        role: payer ? 'payer' : 'payee',
+        counterparty: payer ? e.payeeFiberId : e.payerFiberId,
+        ...(e.note ? { note: e.note } : {}),
+      };
+    });
+}
+
+api.post('/escrow', requireAuth, (req: ApiRequest<'/api/escrow'>, res: AuthedResponse<'/api/escrow'>) => {
+  const email = res.locals.email;
+  const to = normaliseRecipient(typeof req.body.to === 'string' ? req.body.to : '');
+  const amountUSD = usd(req.body.amountUSD);
+  const note = cleanNote(req.body.note);
+  if (!to || !FIBER_ID.test(to)) {
+    res.json({ success: false, message: "Enter the seller's ztr_ ID" });
+    return;
+  }
+  if (!amountUSD) {
+    res.json({ success: false, message: `Enter an amount between $0.01 and $${MAX_USD}` });
+    return;
+  }
+  const data = readData();
+  const from = data.users[email];
+  if (!from) {
+    res.status(401).json({ success: false, message: 'Please sign in again' });
+    return;
+  }
+  if (to.toLowerCase() === (from.fiberId ?? '').toLowerCase()) {
+    res.json({ success: false, message: 'That is your own ID' });
+    return;
+  }
+  const recipient = findByFiberId(data, to);
+  if (!recipient?.fiberId) {
+    res.json({ success: false, message: `No Zitere user with the ID ${to}` });
+    return;
+  }
+  if (amountUSD > from.balanceUSD) {
+    res.json({ success: false, message: 'Not enough balance' });
+    return;
+  }
+  from.balanceUSD = Math.round((from.balanceUSD - amountUSD) * 100) / 100;
+  const escrow: StoredEscrow = {
+    id: crypto.randomUUID(),
+    amountUSD,
+    status: 'funded',
+    createdAt: new Date().toISOString(),
+    payerEmail: email,
+    payeeEmail: recipient.email,
+    payerFiberId: from.fiberId ?? '',
+    payeeFiberId: recipient.fiberId,
+    ...(note ? { note } : {}),
+  };
+  data.escrows ??= [];
+  data.escrows.unshift(escrow);
+  addTx(data, email, {
+    type: 'escrow-lock',
+    amountUSD,
+    status: 'success',
+    counterparty: recipient.fiberId,
+    note: note ? `Escrow · ${note}` : 'Locked in escrow',
+  });
+  writeData(data);
+  const escrows = escrowsFor(data.escrows, email);
+  res.json({ success: true, balanceUSD: from.balanceUSD, escrow: escrows[0], escrows });
+});
+
+function settleEscrow(
+  email: string,
+  escrowId: string,
+  action: 'release' | 'refund',
+): { ok: true; balanceUSD: number; escrow: Escrow; escrows: Escrow[] } | { ok: false; message: string } {
+  const data = readData();
+  const user = data.users[email];
+  const escrow = (data.escrows ?? []).find((e) => e.id === escrowId);
+  if (!user || !escrow) return { ok: false, message: 'Escrow not found' };
+  if (escrow.payerEmail !== email) return { ok: false, message: 'Only the payer can do that' };
+  if (escrow.status !== 'funded') return { ok: false, message: 'This escrow is already closed' };
+  if (action === 'release') {
+    const payee = data.users[escrow.payeeEmail];
+    if (!payee) return { ok: false, message: 'The other user is gone' };
+    payee.balanceUSD = Math.round((payee.balanceUSD + escrow.amountUSD) * 100) / 100;
+    escrow.status = 'released';
+    addTx(data, email, {
+      type: 'escrow-release',
+      amountUSD: 0,
+      status: 'success',
+      counterparty: escrow.payeeFiberId,
+      note: 'Released escrow',
+    });
+    addTx(data, payee.email, {
+      type: 'escrow-release',
+      amountUSD: escrow.amountUSD,
+      status: 'success',
+      counterparty: escrow.payerFiberId,
+      note: escrow.note ? `Escrow released · ${escrow.note}` : 'Escrow released',
+    });
+  } else {
+    user.balanceUSD = Math.round((user.balanceUSD + escrow.amountUSD) * 100) / 100;
+    escrow.status = 'refunded';
+    addTx(data, email, {
+      type: 'escrow-refund',
+      amountUSD: escrow.amountUSD,
+      status: 'success',
+      counterparty: escrow.payeeFiberId,
+      note: 'Escrow refunded',
+    });
+  }
+  writeData(data);
+  const escrows = escrowsFor(data.escrows ?? [], email);
+  const view = escrows.find((e) => e.id === escrow.id);
+  if (!view) return { ok: false, message: 'Escrow not found' };
+  return { ok: true, balanceUSD: user.balanceUSD, escrow: view, escrows };
+}
+
+api.post('/escrow/release', requireAuth, (req: ApiRequest<'/api/escrow/release'>, res: AuthedResponse<'/api/escrow/release'>) => {
+  const escrowId = typeof req.body.escrowId === 'string' ? req.body.escrowId : '';
+  const result = settleEscrow(res.locals.email, escrowId, 'release');
+  if (!result.ok) {
+    res.json({ success: false, message: result.message });
+    return;
+  }
+  res.json({ success: true, balanceUSD: result.balanceUSD, escrow: result.escrow, escrows: result.escrows });
+});
+
+api.post('/escrow/refund', requireAuth, (req: ApiRequest<'/api/escrow/refund'>, res: AuthedResponse<'/api/escrow/refund'>) => {
+  const escrowId = typeof req.body.escrowId === 'string' ? req.body.escrowId : '';
+  const result = settleEscrow(res.locals.email, escrowId, 'refund');
+  if (!result.ok) {
+    res.json({ success: false, message: result.message });
+    return;
+  }
+  res.json({ success: true, balanceUSD: result.balanceUSD, escrow: result.escrow, escrows: result.escrows });
 });
