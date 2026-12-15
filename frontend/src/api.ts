@@ -14,6 +14,8 @@ import type {
   VaultMoveResponse,
   SendOtpResponse,
   SendResponse,
+  BatchSendResponse,
+  BatchPayment,
   UsernameCheckResponse,
   VerifyOtpResponse,
 } from './types'
@@ -82,6 +84,9 @@ export const claimFaucet = (): Promise<FaucetResponse> => post('/api/faucet', {}
 export const receive = (amountUSD: number): Promise<ReceiveResponse> => post('/api/receive', { amountUSD })
 
 export const send = (to: string, amountUSD?: number): Promise<SendResponse> => post('/api/send', { to, amountUSD })
+
+export const batchSend = (payments: BatchPayment[]): Promise<BatchSendResponse> =>
+  post('/api/batch-send', { payments })
 
 export const invoiceStatus = (paymentHash: string): Promise<InvoiceStatusResponse> =>
   get(`/api/invoice/${encodeURIComponent(paymentHash)}`)

@@ -41,6 +41,7 @@ export interface WalletScreenProps {
   onSend: () => void
   onTill?: () => void
   onVaults?: () => void
+  onBatchPay?: () => void
   vaultedUSD?: number
   onViewAll?: () => void
   onSignOut?: () => void
@@ -109,6 +110,16 @@ export interface VaultsScreenProps {
   vaults: Vault[]
   ngnPerUsd: number
   onChanged: (balanceUSD: number, vaults: Vault[]) => void
+  onBack: () => void
+  setStatus: SetStatus
+}
+
+export interface BatchPayScreenProps {
+  balanceUSD: number
+  fiberId?: string
+  ngnPerUsd: number
+  rateIsDemo?: boolean
+  onDone: (balanceUSD: number) => void
   onBack: () => void
   setStatus: SetStatus
 }
