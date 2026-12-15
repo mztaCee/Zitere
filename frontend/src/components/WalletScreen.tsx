@@ -18,6 +18,7 @@ import {
   ReceiveIcon,
   SendIcon,
   ShieldIcon,
+  SwapIcon,
 } from './icons'
 
 import { HIDE_KEY } from '../profile'
@@ -156,6 +157,7 @@ export default function WalletScreen({
   onSend,
   onTill,
   onVaults,
+  onBatchPay,
   vaultedUSD = 0,
   onViewAll,
   setStatus,
@@ -266,6 +268,16 @@ export default function WalletScreen({
               gradient="from-indigo-500 to-violet-700 shadow-violet-500/30"
               onClick={onVaults}
               cta="Open vaults"
+            />
+          ) : null}
+          {onBatchPay ? (
+            <QuickTile
+              title="Batch pay"
+              detail="Pay freelancers or a roster — up to 20 ztr_ IDs at once."
+              icon={<SwapIcon />}
+              gradient="from-cyan-500 to-blue-700 shadow-cyan-500/30"
+              onClick={onBatchPay}
+              cta="Open batch pay"
             />
           ) : null}
           <QuickTile
