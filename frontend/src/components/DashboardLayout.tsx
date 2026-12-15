@@ -28,6 +28,7 @@ const NAV: NavItem[] = [
   { screen: 'cash-out', label: 'Cash out', icon: BankIcon },
   { screen: 'till', label: 'Merchant till', icon: StoreIcon },
   { screen: 'vaults', label: 'Vaults', icon: ShieldIcon },
+  { screen: 'batch-pay', label: 'Batch pay', icon: SwapIcon },
   { screen: 'settings', label: 'Settings', icon: SettingsIcon },
 ]
 
@@ -45,6 +46,7 @@ const TITLES: Partial<Record<Screen, { title: string; subtitle: string }>> = {
   'cash-out': { title: 'Cash out', subtitle: 'Move dollars back to naira in your bank' },
   till: { title: 'Merchant till', subtitle: 'Enter an amount, show the QR, get paid on Fiber' },
   vaults: { title: 'Vaults', subtitle: 'Lock dollars away from everyday spending' },
+  'batch-pay': { title: 'Batch pay', subtitle: 'Pay many Zitere IDs in one run' },
   settings: { title: 'Profile & settings', subtitle: 'Your details, Fiber identity and preferences' },
 }
 
