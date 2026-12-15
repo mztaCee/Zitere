@@ -11,6 +11,7 @@ import ReceiveScreen from './components/ReceiveScreen'
 import SendScreen from './components/SendScreen'
 import TillScreen from './components/TillScreen'
 import VaultsScreen from './components/VaultsScreen'
+import BatchPayScreen from './components/BatchPayScreen'
 import ProfileSetupScreen from './components/ProfileSetupScreen'
 import SettingsScreen from './components/SettingsScreen'
 import PayPage from './components/PayPage'
@@ -267,6 +268,7 @@ export default function App() {
           onSend={() => go('send')}
           onTill={() => go('till')}
           onVaults={() => go('vaults')}
+          onBatchPay={() => go('batch-pay')}
           vaultedUSD={vaultedUSD}
           onViewAll={() => go('transactions')}
         />
@@ -337,6 +339,20 @@ export default function App() {
           }}
           onBack={backToWallet}
           setStatus={setStatus}
+        />
+      )}
+      {screen === 'batch-pay' && (
+        <BatchPayScreen
+          balanceUSD={balanceUSD}
+          fiberId={fiberId}
+          ngnPerUsd={ngnPerUsd}
+          rateIsDemo={rateIsDemo}
+          setStatus={setStatus}
+          onDone={(next) => {
+            setBalanceUSD(next)
+            void refresh()
+          }}
+          onBack={backToWallet}
         />
       )}
       {screen === 'settings' && (
