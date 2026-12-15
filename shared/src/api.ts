@@ -1,4 +1,4 @@
-import type { Tx, User, Vault } from './user.js';
+import type { Escrow, Tx, User, Vault } from './user.js';
 
 /* ---------- common ---------- */
 
@@ -64,6 +64,8 @@ export type MeResponse = ApiResult<{
   faucet: FaucetInfo | null;
   /** Locked savings vaults owned by this user. */
   vaults: Vault[];
+  /** Escrows this user funded or is owed. */
+  escrows: Escrow[];
 }>;
 
 /** The testnet asset Zitere uses as "dollars" on Fiber. 1 unit = $1 in this demo. */
@@ -233,6 +235,24 @@ export type VaultMoveResponse = ApiResult<{
   tx: Tx;
 }>;
 
+/* ---------- Escrow ---------- */
+
+export interface CreateEscrowRequest {
+  to: string;
+  amountUSD: number;
+  note?: string;
+}
+
+export interface EscrowActionRequest {
+  escrowId: string;
+}
+
+export type EscrowResponse = ApiResult<{
+  balanceUSD: number;
+  escrow: Escrow;
+  escrows: Escrow[];
+}>;
+
 /* ---------- route map ---------- */
 
 /** Request/response pair for each POST endpoint, keyed by path. */
@@ -250,6 +270,9 @@ export interface ApiRoutes {
   '/api/vaults': { req: CreateVaultRequest; res: CreateVaultResponse };
   '/api/vaults/deposit': { req: VaultMoveRequest & { vaultId: string }; res: VaultMoveResponse };
   '/api/vaults/withdraw': { req: VaultMoveRequest & { vaultId: string }; res: VaultMoveResponse };
+  '/api/escrow': { req: CreateEscrowRequest; res: EscrowResponse };
+  '/api/escrow/release': { req: EscrowActionRequest; res: EscrowResponse };
+  '/api/escrow/refund': { req: EscrowActionRequest; res: EscrowResponse };
 }
 
 export type ApiPath = keyof ApiRoutes;

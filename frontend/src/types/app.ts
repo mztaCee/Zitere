@@ -14,6 +14,7 @@ export type Screen =
   | 'settings'
   | 'vaults'
   | 'batch-pay'
+  | 'escrow'
 
 /** Sets the status line under the card. Pass '' to clear it. */
 export type SetStatus = (message: string) => void

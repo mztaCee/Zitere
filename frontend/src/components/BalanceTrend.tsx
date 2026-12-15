@@ -14,7 +14,12 @@ function series(balanceUSD: number, history: Tx[]): Point[] {
   for (const tx of moves) {
     const t = new Date(tx.createdAt).getTime()
     pts.push({ t, bal })
-    bal -= tx.type === 'add-money' || tx.type === 'receive' ? tx.amountUSD : -tx.amountUSD
+    const incoming =
+      tx.type === 'add-money' ||
+      tx.type === 'receive' ||
+      tx.type === 'escrow-refund' ||
+      (tx.type === 'escrow-release' && tx.amountUSD > 0)
+    bal -= incoming ? tx.amountUSD : -tx.amountUSD
   }
   const oldest = pts[pts.length - 1].t
   pts.push({ t: oldest - 60_000, bal: Math.max(0, Math.round(bal * 100) / 100) })

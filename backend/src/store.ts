@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import type { Tx, Vault } from '@zitere/shared';
 import { DATA_FILE } from './config.js';
-import type { Data, StoredInvoice } from './types/index.js';
+import type { Data, StoredEscrow, StoredInvoice } from './types/index.js';
 
 /**
  * SQLite storage with the same snapshot API as the old JSON file:
@@ -87,6 +87,17 @@ db.exec(`
     unlock_at TEXT
   );
   CREATE INDEX IF NOT EXISTS vaults_email ON vaults(email);
+  CREATE TABLE IF NOT EXISTS escrows (
+    id TEXT PRIMARY KEY,
+    payer_email TEXT NOT NULL,
+    payee_email TEXT NOT NULL,
+    payer_fiber_id TEXT NOT NULL,
+    payee_fiber_id TEXT NOT NULL,
+    amount_cents INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    note TEXT,
+    created_at TEXT NOT NULL
+  );
 `);
 
 // Databases created before profiles (full name + username).
@@ -114,6 +125,10 @@ const insertTx = db.prepare(
 const insertVault = db.prepare(
   `INSERT INTO vaults (id, email, name, balance_cents, created_at, unlock_at)
    VALUES (?, ?, ?, ?, ?, ?)`,
+);
+const insertEscrow = db.prepare(
+  `INSERT INTO escrows (id, payer_email, payee_email, payer_fiber_id, payee_fiber_id, amount_cents, status, note, created_at)
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 );
 const markImported = db.prepare(`INSERT INTO meta (key, value) VALUES ('json_import', 'done')`);
 
@@ -277,6 +292,32 @@ function readVaults(): Data['vaults'] {
   return vaults;
 }
 
+function readEscrows(): StoredEscrow[] {
+  return rows<{
+    id: string;
+    payer_email: string;
+    payee_email: string;
+    payer_fiber_id: string;
+    payee_fiber_id: string;
+    amount_cents: number;
+    status: StoredEscrow['status'];
+    note: string | null;
+    created_at: string;
+  }>(
+    'SELECT id, payer_email, payee_email, payer_fiber_id, payee_fiber_id, amount_cents, status, note, created_at FROM escrows ORDER BY created_at DESC',
+  ).map((row) => ({
+    id: row.id,
+    payerEmail: row.payer_email,
+    payeeEmail: row.payee_email,
+    payerFiberId: row.payer_fiber_id,
+    payeeFiberId: row.payee_fiber_id,
+    amountUSD: dollars(row.amount_cents),
+    status: row.status,
+    createdAt: row.created_at,
+    ...(row.note ? { note: row.note } : {}),
+  }));
+}
+
 export function readData(): Data {
   return {
     users: readUsers(),
@@ -284,6 +325,7 @@ export function readData(): Data {
     invoices: readInvoices(),
     history: readHistory(),
     vaults: readVaults(),
+    escrows: readEscrows(),
   };
 }
 
@@ -292,11 +334,13 @@ export function writeData(data: Data): void {
   for (const inv of Object.values(data.invoices)) inv.amountUSD = dollars(cents(inv.amountUSD));
   for (const txs of Object.values(data.history)) for (const tx of txs) tx.amountUSD = dollars(cents(tx.amountUSD));
   for (const list of Object.values(data.vaults ?? {})) for (const v of list) v.balanceUSD = dollars(cents(v.balanceUSD));
+  for (const escrow of data.escrows ?? []) escrow.amountUSD = dollars(cents(escrow.amountUSD));
 
   db.exec('BEGIN IMMEDIATE');
   try {
     db.exec('DELETE FROM history');
     db.exec('DELETE FROM vaults');
+    db.exec('DELETE FROM escrows');
     db.exec('DELETE FROM invoices');
     db.exec('DELETE FROM sessions');
     db.exec('DELETE FROM users');
@@ -349,6 +393,19 @@ export function writeData(data: Data): void {
           vault.unlockAt ?? null,
         );
       }
+    }
+    for (const escrow of data.escrows ?? []) {
+      insertEscrow.run(
+        escrow.id,
+        escrow.payerEmail,
+        escrow.payeeEmail,
+        escrow.payerFiberId,
+        escrow.payeeFiberId,
+        cents(escrow.amountUSD),
+        escrow.status,
+        escrow.note ?? null,
+        escrow.createdAt,
+      );
     }
     db.exec('COMMIT');
   } catch (err) {
@@ -409,13 +466,15 @@ function importLegacyJson(): void {
         ),
         history: raw.history ?? {},
         vaults: raw.vaults ?? {},
+        escrows: raw.escrows ?? [],
       };
       const hasRows =
         Object.keys(data.users).length +
           Object.keys(data.sessions).length +
           Object.keys(data.invoices).length +
           Object.keys(data.history).length +
-          Object.keys(data.vaults).length >
+          Object.keys(data.vaults).length +
+          data.escrows.length >
         0;
       if (hasRows) {
         writeData(data);

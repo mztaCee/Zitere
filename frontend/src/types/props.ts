@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes } from 'react'
-import type { FaucetInfo, FiberAsset, FiberInvoice, Tx, User, Vault } from '@zitere/shared'
+import type { FaucetInfo, FiberAsset, FiberInvoice, Tx, User, Vault, Escrow } from '@zitere/shared'
 import type { OtpSession, SetStatus } from './app'
 
 /* ---------- ui ---------- */
@@ -42,6 +42,7 @@ export interface WalletScreenProps {
   onTill?: () => void
   onVaults?: () => void
   onBatchPay?: () => void
+  onEscrow?: () => void
   vaultedUSD?: number
   onViewAll?: () => void
   onSignOut?: () => void
@@ -120,6 +121,16 @@ export interface BatchPayScreenProps {
   ngnPerUsd: number
   rateIsDemo?: boolean
   onDone: (balanceUSD: number) => void
+  onBack: () => void
+  setStatus: SetStatus
+}
+
+export interface EscrowScreenProps {
+  balanceUSD: number
+  escrows: Escrow[]
+  ngnPerUsd: number
+  rateIsDemo?: boolean
+  onChanged: (balanceUSD: number, escrows: Escrow[]) => void
   onBack: () => void
   setStatus: SetStatus
 }

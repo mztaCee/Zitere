@@ -1,4 +1,4 @@
-import type { Tx, User, Vault } from '@zitere/shared';
+import type { EscrowStatus, Tx, User, Vault } from '@zitere/shared';
 
 /** A signed-in session. Stored under the SHA-256 of its token, never the token itself. */
 export interface Session {
@@ -31,4 +31,19 @@ export interface Data {
   history: Record<string, Tx[]>;
   /** Keyed by email. */
   vaults: Record<string, Vault[]>;
+  /** All escrows. Both parties see a filtered view. */
+  escrows: StoredEscrow[];
+}
+
+/** Funds locked by a payer until they release to the payee or refund themselves. */
+export interface StoredEscrow {
+  id: string;
+  amountUSD: number;
+  status: EscrowStatus;
+  createdAt: string;
+  payerEmail: string;
+  payeeEmail: string;
+  payerFiberId: string;
+  payeeFiberId: string;
+  note?: string;
 }

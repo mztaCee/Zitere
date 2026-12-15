@@ -16,6 +16,7 @@ import type {
   SendResponse,
   BatchSendResponse,
   BatchPayment,
+  EscrowResponse,
   UsernameCheckResponse,
   VerifyOtpResponse,
 } from './types'
@@ -134,3 +135,12 @@ export const depositVault = (vaultId: string, amountUSD: number): Promise<VaultM
 
 export const withdrawVault = (vaultId: string, amountUSD: number): Promise<VaultMoveResponse> =>
   post('/api/vaults/withdraw', { vaultId, amountUSD })
+
+/* ---------- escrow ---------- */
+
+export const createEscrow = (to: string, amountUSD: number, note?: string): Promise<EscrowResponse> =>
+  post('/api/escrow', { to, amountUSD, ...(note ? { note } : {}) })
+
+export const releaseEscrow = (escrowId: string): Promise<EscrowResponse> => post('/api/escrow/release', { escrowId })
+
+export const refundEscrow = (escrowId: string): Promise<EscrowResponse> => post('/api/escrow/refund', { escrowId })
