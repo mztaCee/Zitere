@@ -87,7 +87,7 @@ export function TxRow({ tx }: { tx: Tx }) {
             incoming ? 'text-emerald-700' : 'text-slate-900'
           }`}
         >
-          {incoming ? '+' : '-'}${tx.amountUSD.toFixed(2)}
+          {tx.amountUSD > 0 ? `${incoming ? '+' : '-'}$${tx.amountUSD.toFixed(2)}` : null}
         </span>
       </button>
 

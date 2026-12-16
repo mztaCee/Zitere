@@ -340,6 +340,7 @@ export default function App() {
           onChanged={(nextBalance, nextVaults) => {
             setBalanceUSD(nextBalance)
             setVaults(nextVaults)
+            void refresh()
           }}
           onBack={backToWallet}
           setStatus={setStatus}
@@ -353,7 +354,7 @@ export default function App() {
           rateIsDemo={rateIsDemo}
           setStatus={setStatus}
           onDone={(next) => {
-            setBalanceUSD(next)
+            if (next !== null) setBalanceUSD(next)
             void refresh()
           }}
           onBack={backToWallet}

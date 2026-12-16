@@ -17,6 +17,7 @@ function series(balanceUSD: number, history: Tx[]): Point[] {
     const incoming =
       tx.type === 'add-money' ||
       tx.type === 'receive' ||
+      tx.type === 'vault-out' ||
       tx.type === 'escrow-refund' ||
       (tx.type === 'escrow-release' && tx.amountUSD > 0)
     bal -= incoming ? tx.amountUSD : -tx.amountUSD

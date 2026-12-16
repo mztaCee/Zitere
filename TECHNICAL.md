@@ -12,7 +12,7 @@ Working local demo with the full user flow, plus a live Fiber Network node on te
 
 ## User flow (as implemented)
 1. User enters their email address
-2. Backend emails a 6-digit code via Message Central VerifyNow (email flow; 5 attempts, 60s resend cooldown); without Message Central keys the code is printed in the backend terminal
+2. Backend emails a 4-digit code via Message Central VerifyNow (email flow; 5 attempts, 60s resend cooldown); without Message Central keys the code is printed in the backend terminal
 3. User is created in SQLite if new
 4. Fiber identity (`ztr_xxxxx`) is generated and stored
 5. Wallet screen shows balance + Fiber ID
@@ -29,6 +29,7 @@ Working local demo with the full user flow, plus a live Fiber Network node on te
 | NGN / USD rate       | Real       | `backend/src/rate.ts`: ExchangeRate-API open access, fawazahmed0 currency-api as backup, every 30 min; fixed 1,600 fallback |
 | OPay payment         | Mocked     | Simulated delay + success, at the live rate |
 | Fiber channels       | Real (testnet) | CKB + cWBTC channels with public node `bottle`; test payments succeeded. Not yet used by the app screens |
+| Vaults, batch pay, escrow | Real (internal ledger) | SQLite balances only, not settled on Fiber |
 | Cash out             | Mocked     | Balance saved via `/api/cash-out`; no real bank payout |
 
 ## How to run
