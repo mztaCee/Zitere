@@ -23,7 +23,7 @@ import { fiberRpc } from './fiber/rpc.js';
 import { otpProvider, normaliseEmail } from './otp/index.js';
 import { addTx, findByFiberId, findByReferralCode, findByUsername, findTx, readData, writeData, vaultsFor } from './store.js';
 import { cleanName, cleanUsername, nameError, usernameError } from './profile.js';
-import type { ApiRequest, ApiResponse, AuthedResponse, StoredEscrow } from './types/index.js';
+import type { ApiRequest, ApiResponse, AuthedResponse, Data, StoredEscrow } from './types/index.js';
 
 /** Largest single amount in this demo, in dollars. */
 const MAX_USD = 1000;
@@ -67,14 +67,27 @@ function newReferralCode(data: { users: Record<string, User> }): string {
 const FIBER_ID = /^ztr_[a-z0-9-]{4,40}$/i;
 
 /**
- * People often paste an ID without its prefix ("fbcs93t3"). A short bare token can't be a
- * Fiber invoice (those are hundreds of characters), so treat it as a ztr_ ID.
+ * Who a payment is for: a ztr_ ID, an @username, either one without its prefix, or a pay link.
+ * Null when the text is something else, such as a Fiber invoice (those are far longer).
  */
-function normaliseRecipient(raw: string): string {
-  const to = raw.trim();
-  if (/^[a-z0-9-]{4,40}$/i.test(to)) return `ztr_${to.toLowerCase()}`;
-  return FIBER_ID.test(to) ? to.toLowerCase() : to;
+function recipientKey(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const text = raw.trim().toLowerCase();
+  const key = /\/pay\/(ztr_[a-z0-9-]+)/.exec(text)?.[1] ?? text;
+  return FIBER_ID.test(key) || /^@?[a-z0-9_-]{3,40}$/.test(key) ? key : null;
 }
+
+/**
+ * Finds the user behind a recipientKey. A prefix is taken at its word: "ztr_x" is only ever an ID
+ * and "@x" only a username. Without one, an ID wins over a username.
+ */
+function findRecipient(data: Data, key: string): User | undefined {
+  if (key.startsWith('@')) return findByUsername(data, key.slice(1));
+  if (key.startsWith('ztr_')) return findByFiberId(data, key);
+  return findByFiberId(data, `ztr_${key}`) ?? findByUsername(data, key);
+}
+
+const noSuchUser = (key: string) => `No Zitere user found for ${key}. Check the ID or @username`;
 
 export const api = Router();
 
@@ -453,7 +466,8 @@ api.get('/invoice/:paymentHash', (req: Request<{ paymentHash: string }>, res: Re
 /* ---------- Fiber: public pay page for a ztr_ identity ---------- */
 
 api.get('/pay/:fiberId', (req: Request<{ fiberId: string }>, res: Response<PayProfileResponse>) => {
-  const user = FIBER_ID.test(req.params.fiberId) ? findByFiberId(readData(), req.params.fiberId) : undefined;
+  const key = recipientKey(req.params.fiberId);
+  const user = key ? findRecipient(readData(), key) : undefined;
   if (!user?.fiberId) {
     res.json({ success: false, message: 'No Zitere user with that ID' });
     return;
@@ -473,7 +487,8 @@ api.post(
   async (req: Request<{ fiberId: string }, PayInvoiceResponse, Partial<PayInvoiceRequest>>, res: Response<PayInvoiceResponse>) => {
     if (fiberOff(res)) return;
     const amountUSD = usd(req.body.amountUSD);
-    const user = FIBER_ID.test(req.params.fiberId) ? findByFiberId(readData(), req.params.fiberId) : undefined;
+    const key = recipientKey(req.params.fiberId);
+    const user = key ? findRecipient(readData(), key) : undefined;
     if (!user?.fiberId) {
       res.json({ success: false, message: 'No Zitere user with that ID' });
       return;
@@ -499,14 +514,15 @@ api.post(
  */
 api.post('/send', requireAuth, async (req: ApiRequest<'/api/send'>, res: AuthedResponse<'/api/send'>) => {
   const email = res.locals.email;
-  const to = normaliseRecipient(typeof req.body.to === 'string' ? req.body.to : '');
+  const to = typeof req.body.to === 'string' ? req.body.to.trim() : '';
   if (!to) {
-    res.json({ success: false, message: 'Paste a Fiber invoice or a ztr_ ID' });
+    res.json({ success: false, message: 'Enter an @username or ztr_ ID, or paste a Fiber invoice' });
     return;
   }
 
-  // 1. ztr_ ID: move dollars between two Zitere users.
-  if (FIBER_ID.test(to)) {
+  // 1. ztr_ ID or @username: move dollars between two Zitere users.
+  const key = recipientKey(to);
+  if (key) {
     const amountUSD = usd(req.body.amountUSD);
     if (!amountUSD) {
       res.json({ success: false, message: `Enter an amount between $0.01 and $${MAX_USD}` });
@@ -514,9 +530,9 @@ api.post('/send', requireAuth, async (req: ApiRequest<'/api/send'>, res: AuthedR
     }
     const data = readData();
     const from = data.users[email];
-    const recipient = findByFiberId(data, to);
+    const recipient = findRecipient(data, key);
     if (!from || !recipient) {
-      res.json({ success: false, message: `No Zitere user with the ID ${to}` });
+      res.json({ success: false, message: noSuchUser(key) });
       return;
     }
     if (recipient.email === email) {
@@ -687,11 +703,11 @@ api.post('/batch-send', requireAuth, (req: ApiRequest<'/api/batch-send'>, res: A
   let totalSentUSD = 0;
 
   raw.forEach((item, index) => {
-    const to = normaliseRecipient(typeof item?.to === 'string' ? item.to : '');
+    const to = recipientKey(item?.to);
     const amountUSD = usd(item?.amountUSD);
-    if (!to || !FIBER_ID.test(to)) {
+    if (!to) {
       failedCount += 1;
-      results.push({ index, to: String(item?.to ?? ''), amountUSD: amountUSD ?? 0, success: false, message: 'Need a ztr_ ID' });
+      results.push({ index, to: String(item?.to ?? ''), amountUSD: amountUSD ?? 0, success: false, message: 'Need an @username or ztr_ ID' });
       return;
     }
     if (!amountUSD) {
@@ -699,15 +715,15 @@ api.post('/batch-send', requireAuth, (req: ApiRequest<'/api/batch-send'>, res: A
       results.push({ index, to, amountUSD: 0, success: false, message: `Enter an amount between $0.01 and $${MAX_USD}` });
       return;
     }
-    if (to.toLowerCase() === (from.fiberId ?? '').toLowerCase()) {
-      failedCount += 1;
-      results.push({ index, to, amountUSD, success: false, message: 'That is your own ID' });
-      return;
-    }
-    const recipient = findByFiberId(data, to);
+    const recipient = findRecipient(data, to);
     if (!recipient) {
       failedCount += 1;
-      results.push({ index, to, amountUSD, success: false, message: `No Zitere user with the ID ${to}` });
+      results.push({ index, to, amountUSD, success: false, message: noSuchUser(to) });
+      return;
+    }
+    if (recipient.email === email) {
+      failedCount += 1;
+      results.push({ index, to, amountUSD, success: false, message: 'That is your own ID' });
       return;
     }
     if (amountUSD > from.balanceUSD) {
@@ -894,11 +910,11 @@ function escrowsFor(list: StoredEscrow[], email: string): Escrow[] {
 
 api.post('/escrow', requireAuth, (req: ApiRequest<'/api/escrow'>, res: AuthedResponse<'/api/escrow'>) => {
   const email = res.locals.email;
-  const to = normaliseRecipient(typeof req.body.to === 'string' ? req.body.to : '');
+  const to = recipientKey(req.body.to);
   const amountUSD = usd(req.body.amountUSD);
   const note = cleanNote(req.body.note);
-  if (!to || !FIBER_ID.test(to)) {
-    res.json({ success: false, message: "Enter the seller's ztr_ ID" });
+  if (!to) {
+    res.json({ success: false, message: "Enter the seller's @username or ztr_ ID" });
     return;
   }
   if (!amountUSD) {
@@ -911,13 +927,13 @@ api.post('/escrow', requireAuth, (req: ApiRequest<'/api/escrow'>, res: AuthedRes
     res.status(401).json({ success: false, message: 'Please sign in again' });
     return;
   }
-  if (to.toLowerCase() === (from.fiberId ?? '').toLowerCase()) {
-    res.json({ success: false, message: 'That is your own ID' });
+  const recipient = findRecipient(data, to);
+  if (!recipient?.fiberId) {
+    res.json({ success: false, message: noSuchUser(to) });
     return;
   }
-  const recipient = findByFiberId(data, to);
-  if (!recipient?.fiberId) {
-    res.json({ success: false, message: `No Zitere user with the ID ${to}` });
+  if (recipient.email === email) {
+    res.json({ success: false, message: 'That is your own ID' });
     return;
   }
   if (amountUSD > from.balanceUSD) {

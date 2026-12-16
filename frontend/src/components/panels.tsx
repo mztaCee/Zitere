@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { cleanAmount } from '../amount'
-import { idBody, type Recipient } from '../recipients'
+import { cleanRecipient, idBody, type Recipient } from '../recipients'
 
 /** Dark card with the blue and green glow used for the main figure on each money screen. */
 export function GlowPanel({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -79,7 +79,7 @@ export function IdAvatar({ id, name, className = 'h-11 w-11 rounded-2xl text-sm'
   )
 }
 
-/** ztr_ input. The ring colour follows the lookup. */
+/** Recipient input: @username or ztr_ ID. The ring colour follows the lookup. */
 export function IdInput({
   value,
   onChange,
@@ -103,17 +103,16 @@ export function IdInput({
         bad ? 'ring-rose-300 focus-within:ring-rose-400' : good ? 'ring-emerald-300 focus-within:ring-emerald-400' : 'ring-slate-200 focus-within:ring-blue-500'
       }`}
     >
-      <span className={`ml-2.5 rounded-lg bg-slate-900 font-mono font-bold text-white ${compact ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-1 text-sm'}`}>ztr_</span>
       <input
         aria-label={label}
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
-        placeholder="fbcs93t3"
+        placeholder="@username or ztr_ ID"
         value={value}
         disabled={disabled}
-        onChange={(e) => onChange(idBody(e.target.value))}
-        className={`w-full min-w-0 bg-transparent px-2.5 font-mono font-semibold outline-none placeholder:font-normal placeholder:text-slate-400 disabled:text-slate-500 ${
+        onChange={(e) => onChange(cleanRecipient(e.target.value))}
+        className={`w-full min-w-0 bg-transparent px-4 font-mono font-semibold outline-none placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 disabled:text-slate-500 ${
           compact ? 'py-2.5 text-sm' : 'py-4 text-lg'
         }`}
       />
@@ -167,13 +166,13 @@ export function AmountInput({
 /** One line under an ID field saying who it belongs to. */
 export function RecipientLine({ recipient, self, hint }: { recipient: Recipient; self?: boolean; hint?: string }) {
   if (self) return <span className="text-rose-600">That is your own ID</span>
-  if (recipient.state === 'checking') return <span className="text-slate-500">Looking up this ID…</span>
-  if (recipient.state === 'missing') return <span className="text-rose-600">No Zitere user has this ID</span>
+  if (recipient.state === 'checking') return <span className="text-slate-500">Looking them up…</span>
+  if (recipient.state === 'missing') return <span className="text-rose-600">No Zitere user found. Check the ID or @username</span>
   if (recipient.state === 'found')
     return (
       <span className="text-emerald-700">
         ✓ {recipient.name || 'Zitere user'}
-        {recipient.username ? ` · @${recipient.username}` : ''}
+        {recipient.username ? ` · @${recipient.username}` : ` · ${recipient.fiberId}`}
       </span>
     )
   return <span className="text-slate-500">{hint}</span>

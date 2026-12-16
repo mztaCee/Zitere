@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { batchSend } from '../api'
 import { MAX_USD, ngnText, parseUsd, usdText } from '../amount'
 import { notify } from '../notify'
-import { idBody, toFiberId, useRecipients } from '../recipients'
+import { cleanRecipient, recipientKey, useRecipients } from '../recipients'
 import { BackLink } from './flow'
 import { CheckIcon, CloseIcon, CopyIcon, PlusIcon, SendIcon } from './icons'
 import { AmountInput, GlowButton, GlowPanel, IdAvatar, IdInput, RecipientLine } from './panels'
@@ -16,7 +16,7 @@ type Row = { id: string; to: string; amount: string; sent?: boolean; error?: str
 const newRow = (to = '', amount = ''): Row => ({ id: crypto.randomUUID(), to, amount })
 const isBlank = (r: Row) => !r.to && !r.amount
 
-/** Parse pasted lines: "ztr_xxx 12.50", "12.50 ztr_xxx", "ztr_xxx,12.50"; the ztr_ prefix is optional. */
+/** Parse pasted lines: "ztr_xxx 12.50", "12.50 ztr_xxx", "ztr_xxx,12.50"; @usernames and pay links work too. */
 function parsePaste(text: string): Row[] {
   const out: Row[] = []
   for (const line of text.split(/\r?\n/)) {
@@ -25,9 +25,9 @@ function parsePaste(text: string): Row[] {
     for (const p of line.trim().split(/[\s,;]+/).filter(Boolean)) {
       const n = p.replace(/^\$/, '')
       if (/^\d+(\.\d+)?$/.test(n)) amount = n
-      else if (!/^ztr_/i.test(to)) to = p
+      else if (!/^(ztr_|@|https?:)/i.test(to)) to = p
     }
-    if (to || amount) out.push(newRow(idBody(to), amount))
+    if (to || amount) out.push(newRow(cleanRecipient(to), amount))
   }
   return out
 }
@@ -45,15 +45,21 @@ export default function BatchPayScreen({
   const [busy, setBusy] = useState(false)
   const [pasting, setPasting] = useState(false)
 
-  const lookup = useRecipients(rows.map((r) => toFiberId(r.to)).filter((id) => id !== fiberId))
+  const lookup = useRecipients(rows.map((r) => recipientKey(r.to)))
+  /** The ztr_ ID once known, otherwise what was typed. */
+  const resolve = (r: Row) => {
+    const key = recipientKey(r.to)
+    const found = lookup(key)
+    return found.state === 'found' ? found.fiberId : key
+  }
   const list = rows.map((row) => {
-    const to = toFiberId(row.to)
+    const to = resolve(row)
     const usd = parseUsd(row.amount)
     const self = to !== '' && to === fiberId
-    const recipient = self ? ({ state: 'idle' } as const) : lookup(to)
+    const recipient = lookup(recipientKey(row.to))
     const bad = self || recipient.state === 'missing' || usd > MAX_USD
     const ready = !row.sent && !bad && to !== '' && usd > 0 && recipient.state !== 'checking'
-    const repeat = to !== '' && rows.filter((r) => toFiberId(r.to) === to).length > 1
+    const repeat = to !== '' && rows.filter((r) => resolve(r) === to).length > 1
     return { row, to, usd, self, recipient, ready, repeat }
   })
 
@@ -141,20 +147,20 @@ export default function BatchPayScreen({
                 autoFocus
                 rows={4}
                 aria-label="Paste a list of payments"
-                placeholder={'ztr_fbcs93t3 10.00\nztr_k2m8p4xa 25.50'}
+                placeholder={'@username 10.00\nztr_xxxxxxxx 25.50'}
                 className="w-full resize-none rounded-2xl bg-slate-950 p-4 font-mono text-sm leading-relaxed text-emerald-300 outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500"
                 onPaste={(e) => {
                   e.preventDefault()
                   fillFrom(e.clipboardData.getData('text'))
                 }}
               />
-              <p className="mt-1.5 text-xs text-slate-500">One person per line: ID and amount. This replaces the rows below.</p>
+              <p className="mt-1.5 text-xs text-slate-500">One person per line: @username or ID, then the amount. This replaces the rows below.</p>
             </div>
           ) : null}
 
           <ul className="mt-4 space-y-3">
             {list.map(({ row, to, usd, self, recipient, repeat }, i) => {
-              const name = recipient.state === 'found' ? recipient.name : undefined
+              const name = recipient.state === 'found' && !self ? recipient.name : undefined
               return (
                 <li key={row.id} className={`rounded-2xl p-3 ring-1 transition-colors ${row.sent ? 'bg-emerald-50/60 ring-emerald-200' : row.error ? 'bg-rose-50/50 ring-rose-200' : 'ring-slate-200'}`}>
                   <div className="flex items-start gap-2.5">
@@ -168,12 +174,12 @@ export default function BatchPayScreen({
                     <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_8rem]">
                       <IdInput
                         compact
-                        label={`Zitere ID ${i + 1}`}
+                        label={`Recipient ${i + 1}`}
                         value={row.to}
                         onChange={(v) => setRow(row.id, { to: v })}
                         disabled={busy || row.sent}
                         bad={self || recipient.state === 'missing'}
-                        good={recipient.state === 'found'}
+                        good={recipient.state === 'found' && !self}
                       />
                       <AmountInput
                         compact
@@ -256,7 +262,7 @@ export default function BatchPayScreen({
                 {faces.length > 6 ? <span className="ml-4 text-sm font-semibold text-slate-300">+{faces.length - 6}</span> : null}
               </>
             ) : (
-              <p className="text-sm text-slate-400">Add an ID and an amount to start.</p>
+              <p className="text-sm text-slate-400">Add a person and an amount to start.</p>
             )}
           </div>
 

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { createEscrow, refundEscrow, releaseEscrow } from '../api'
 import { MAX_USD, ngnText, parseUsd, usdText } from '../amount'
 import { notify } from '../notify'
-import { toFiberId, useRecipients } from '../recipients'
+import { recipientKey, useRecipients } from '../recipients'
 import { BackLink } from './flow'
 import { CheckIcon, LockIcon } from './icons'
 import { AmountInput, Chip, FieldLabel, GlowButton, GlowPanel, IdAvatar, IdInput, RecipientLine } from './panels'
@@ -28,10 +28,10 @@ export default function EscrowScreen({
   const [busy, setBusy] = useState(false)
   const [filter, setFilter] = useState<Filter>('all')
 
-  const seller = toFiberId(to)
+  const key = recipientKey(to)
+  const recipient = useRecipients([key])(key)
+  const seller = recipient.state === 'found' ? recipient.fiberId : key
   const isSelf = seller !== '' && seller === fiberId
-  const lookup = useRecipients(isSelf ? [] : [seller])
-  const recipient = isSelf ? ({ state: 'idle' } as const) : lookup(seller)
   const sellerName = recipient.state === 'found' ? recipient.name : undefined
   const sellerOk = seller !== '' && !isSelf && (recipient.state === 'found' || recipient.state === 'unknown')
 
@@ -92,10 +92,10 @@ export default function EscrowScreen({
             onChange={setTo}
             disabled={busy}
             bad={isSelf || recipient.state === 'missing'}
-            good={recipient.state === 'found'}
+            good={recipient.state === 'found' && !isSelf}
           />
           <p className="mt-2 min-h-4 text-xs font-medium">
-            <RecipientLine recipient={recipient} self={isSelf} hint="The seller's Zitere ID, with or without ztr_." />
+            <RecipientLine recipient={recipient} self={isSelf} hint="Their @username, Zitere ID or pay link." />
           </p>
 
           <div className="mt-6">
@@ -152,7 +152,7 @@ export default function EscrowScreen({
                 <LockIcon width={22} height={22} />
               </span>
               <span className="mt-6 flex-1 border-t-2 border-dashed border-white/25" />
-              <Party id={isSelf ? '' : seller} name={sellerName} label={sellerName?.split(' ')[0] || 'Seller'} />
+              <Party id={isSelf ? '' : seller} name={isSelf ? undefined : sellerName} label={isSelf ? 'Seller' : sellerName?.split(' ')[0] || 'Seller'} />
             </div>
 
             <p className="mt-6 truncate text-5xl font-extrabold tabular-nums tracking-tight">{usdText(usd)}</p>
