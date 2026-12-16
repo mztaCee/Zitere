@@ -21,6 +21,8 @@ export default function OtpInput({
   id,
 }: OtpInputProps) {
   const refs = useRef<(HTMLInputElement | null)[]>([])
+  /** Digits entered so far. A ref, because focus moves before React re-renders with the new value. */
+  const filled = useRef(value.length)
   const digits = Array.from({ length }, (_, i) => value[i] ?? '')
 
   const focus = (i: number) => {
@@ -28,6 +30,10 @@ export default function OtpInput({
     el?.focus()
     el?.select()
   }
+
+  useEffect(() => {
+    filled.current = value.length
+  }, [value])
 
   // Boxes lose focus while disabled (verifying); put the cursor back afterwards.
   useEffect(() => {
@@ -37,6 +43,7 @@ export default function OtpInput({
 
   function commit(next: string) {
     const clean = next.replace(/\D/g, '').slice(0, length)
+    filled.current = clean.length
     onChange(clean)
     if (clean.length === length) onComplete?.(clean)
   }
@@ -96,7 +103,7 @@ export default function OtpInput({
           autoFocus={autoFocus && i === 0}
           onFocus={(e) => {
             // Keep digits contiguous: jump to the first empty box.
-            if (i > value.length) return focus(value.length)
+            if (i > filled.current) return focus(filled.current)
             e.target.select()
           }}
           onChange={(e) => handleInput(i, e.target.value.replace(d, '') || e.target.value)}
