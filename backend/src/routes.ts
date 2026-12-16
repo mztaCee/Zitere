@@ -673,16 +673,19 @@ api.post('/batch-send', requireAuth, (req: ApiRequest<'/api/batch-send'>, res: A
 
 /* ---------- savings vaults ---------- */
 
+const MAX_VAULTS = 20;
+
 function cleanVaultName(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const name = raw.trim().slice(0, 40);
   return name.length >= 1 ? name : null;
 }
 
-function parseUnlock(raw: unknown): string | undefined {
-  if (typeof raw !== 'string' || !raw) return undefined;
-  const d = Date.parse(raw);
-  if (!Number.isFinite(d) || d <= Date.now()) return undefined;
+/** Unlock time as ISO, undefined when none was given, null when it is invalid or not in the future. */
+function parseUnlock(raw: unknown): string | null | undefined {
+  if (raw === undefined || raw === null || raw === '') return undefined;
+  const d = typeof raw === 'string' ? Date.parse(raw) : NaN;
+  if (!Number.isFinite(d) || d <= Date.now()) return null;
   return new Date(d).toISOString();
 }
 
@@ -693,6 +696,10 @@ api.post('/vaults', requireAuth, (req: ApiRequest<'/api/vaults'>, res: AuthedRes
     return;
   }
   const unlockAt = parseUnlock(req.body.unlockAt);
+  if (unlockAt === null) {
+    res.json({ success: false, message: 'Pick an unlock date in the future' });
+    return;
+  }
   const data = readData();
   const email = res.locals.email;
   if (!data.users[email]) {
@@ -700,6 +707,10 @@ api.post('/vaults', requireAuth, (req: ApiRequest<'/api/vaults'>, res: AuthedRes
     return;
   }
   const list = vaultsFor(data, email);
+  if (list.length >= MAX_VAULTS) {
+    res.json({ success: false, message: `At most ${MAX_VAULTS} vaults per user` });
+    return;
+  }
   const vault = {
     id: crypto.randomUUID(),
     name,

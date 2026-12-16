@@ -25,9 +25,15 @@ export default function VaultsScreen({
       setStatus('Give the vault a name')
       return
     }
+    // The input has no time zone: convert from the user's local time before sending it.
+    const unlock = unlockAt ? new Date(unlockAt) : null
+    if (unlock && !(unlock.getTime() > Date.now())) {
+      setStatus('Pick an unlock date in the future')
+      return
+    }
     setBusy('create')
     try {
-      const res = await createVault(clean, unlockAt || undefined)
+      const res = await createVault(clean, unlock?.toISOString())
       if (res.success) {
         setName('')
         setUnlockAt('')
@@ -95,6 +101,7 @@ export default function VaultsScreen({
           />
           <input
             type="datetime-local"
+            aria-label="Unlock date (optional)"
             value={unlockAt}
             onChange={(e) => setUnlockAt(e.target.value)}
             className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500"

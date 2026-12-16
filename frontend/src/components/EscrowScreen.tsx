@@ -46,6 +46,8 @@ export default function EscrowScreen({
   }
 
   async function act(id: string, action: 'release' | 'refund') {
+    const question = action === 'release' ? 'Release this money to the seller?' : 'Refund this money to yourself?'
+    if (!window.confirm(`${question} This cannot be undone.`)) return
     setBusy(true)
     setStatus('')
     try {
@@ -113,7 +115,7 @@ export default function EscrowScreen({
           />
           <p className="text-xs text-slate-500">
             {valid
-              ? `Locks $${amountUSD.toFixed(2)}${rateIsDemo ? ` · ≈ ₦${Math.round(amountUSD * ngnPerUsd).toLocaleString('en-NG')} (demo rate)` : ''}`
+              ? `Locks $${amountUSD.toFixed(2)} · ≈ ₦${Math.round(amountUSD * ngnPerUsd).toLocaleString('en-NG')}${rateIsDemo ? ' (fallback rate)' : ''}`
               : 'Funds leave your spendable balance until you release or refund.'}
           </p>
           <button
@@ -195,7 +197,7 @@ function EscrowCard({
         </div>
       ) : null}
       {open && escrow.role === 'payee' ? (
-        <p className="mt-3 text-xs text-slate-500">Waiting on the payer to release this.</p>
+        <p className="mt-3 text-xs text-slate-500">Waiting on the payer. They can release this to you or refund it to themselves.</p>
       ) : null}
     </li>
   )

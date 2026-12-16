@@ -2,15 +2,19 @@ import { useMemo, useState } from 'react'
 import { batchSend } from '../api'
 import { notify } from '../notify'
 import type { BatchPayScreenProps } from '../types'
-import type { BatchPaymentResult } from '../types'
 
-type Row = { id: string; to: string; amount: string }
+/** `sent` rows are paid: they stay visible but are locked and never submitted again. */
+type Row = { id: string; to: string; amount: string; sent?: boolean; error?: string }
 
 function newRow(): Row {
   return { id: crypto.randomUUID(), to: '', amount: '' }
 }
 
-/** Parse pasted lines: "ztr_xxx 12.50" or "12.50 ztr_xxx" or "ztr_xxx,12.50". */
+const cents = (amount: string) => Math.round(Number(amount) * 100) / 100
+
+const payable = (r: Row) => !r.sent && Boolean(r.to.trim()) && Number.isFinite(cents(r.amount)) && cents(r.amount) > 0
+
+/** Parse pasted lines: "ztr_xxx 12.50", "12.50 ztr_xxx", "ztr_xxx,12.50"; the ztr_ prefix is optional. */
 function parsePaste(text: string): Row[] {
   const out: Row[] = []
   for (const line of text.split(/\r?\n/)) {
@@ -20,12 +24,13 @@ function parsePaste(text: string): Row[] {
     let to = ''
     let amount = ''
     for (const p of parts) {
-      if (/^ztr_/i.test(p)) to = p
-      else if (/^\d+(\.\d+)?$/.test(p)) amount = p
+      const n = p.replace(/^\$/, '')
+      if (/^\d+(\.\d+)?$/.test(n)) amount = n
+      else if (!/^ztr_/i.test(to)) to = p
     }
     if (to || amount) out.push({ id: crypto.randomUUID(), to, amount })
   }
-  return out.length ? out : [newRow()]
+  return out
 }
 
 export default function BatchPayScreen({
@@ -38,33 +43,26 @@ export default function BatchPayScreen({
 }: BatchPayScreenProps) {
   const [rows, setRows] = useState<Row[]>([newRow(), newRow(), newRow()])
   const [busy, setBusy] = useState(false)
-  const [results, setResults] = useState<BatchPaymentResult[] | null>(null)
+  const [pasting, setPasting] = useState(false)
 
   const preview = useMemo(() => {
     let total = 0
     let valid = 0
     for (const r of rows) {
-      const n = Math.round(Number(r.amount) * 100) / 100
-      if (r.to.trim() && Number.isFinite(n) && n > 0) {
-        total += n
-        valid += 1
-      }
+      if (!payable(r)) continue
+      total += cents(r.amount)
+      valid += 1
     }
     return { total: Math.round(total * 100) / 100, valid }
   }, [rows])
 
   function setRow(id: string, patch: Partial<Row>) {
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)))
-    setResults(null)
+    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, error: undefined, ...patch } : r)))
   }
 
   async function run() {
-    const payments = rows
-      .map((r) => ({
-        to: r.to.trim(),
-        amountUSD: Math.round(Number(r.amount) * 100) / 100,
-      }))
-      .filter((p) => p.to && Number.isFinite(p.amountUSD) && p.amountUSD > 0)
+    const pending = rows.filter(payable)
+    const payments = pending.map((r) => ({ to: r.to.trim(), amountUSD: cents(r.amount) }))
 
     if (!payments.length) {
       setStatus('Add at least one ztr_ ID and amount')
@@ -81,25 +79,35 @@ export default function BatchPayScreen({
 
     setBusy(true)
     setStatus('')
-    setResults(null)
     try {
       const res = await batchSend(payments)
       if (!res.success) {
         setStatus(res.message)
         return
       }
-      setResults(res.results)
+      // Result indexes refer to the submitted payments, not to the rows on screen.
+      const byRow = new Map(res.results.map((x) => [pending[x.index]?.id, x]))
+      setRows((prev) =>
+        prev.map((r) => {
+          const x = byRow.get(r.id)
+          if (!x) return r
+          return x.success ? { ...r, sent: true, error: undefined } : { ...r, error: x.message }
+        }),
+      )
       onDone(res.balanceUSD)
       if (res.failedCount === 0) {
         notify.success('Batch sent', `${res.sentCount} payment${res.sentCount === 1 ? '' : 's'} · $${res.totalSentUSD.toFixed(2)}`)
+      } else if (res.sentCount === 0) {
+        notify.error('No payments sent', 'See the reason next to each row')
       } else {
-        notify.success(
-          'Batch finished',
+        notify.info(
+          'Batch partly sent',
           `${res.sentCount} sent · ${res.failedCount} failed · $${res.totalSentUSD.toFixed(2)}`,
         )
       }
     } catch {
-      setStatus('Could not reach server')
+      setStatus('Connection lost. Check your activity before sending again')
+      onDone(null)
     } finally {
       setBusy(false)
     }
@@ -126,29 +134,20 @@ export default function BatchPayScreen({
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={() => {
-                setRows((r) => [...r, newRow()])
-                setResults(null)
-              }}
+              onClick={() => setRows((r) => [...r, newRow()])}
               disabled={rows.length >= 20 || busy}
               className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
             >
               Add row
             </button>
-            <label className="cursor-pointer rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <button
+              type="button"
+              onClick={() => setPasting((v) => !v)}
+              disabled={busy}
+              className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+            >
               Paste list
-              <textarea
-                className="sr-only"
-                onChange={(e) => {
-                  const parsed = parsePaste(e.target.value)
-                  if (parsed.length) {
-                    setRows(parsed.slice(0, 20))
-                    setResults(null)
-                  }
-                  e.target.value = ''
-                }}
-              />
-            </label>
+            </button>
           </div>
         </div>
 
@@ -157,9 +156,29 @@ export default function BatchPayScreen({
           supported in batch — use Send for those.
         </p>
 
+        {pasting ? (
+          <textarea
+            autoFocus
+            rows={3}
+            aria-label="Paste a list of payments"
+            placeholder="Paste your list here. It replaces the rows below."
+            className="mb-3 w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-sm outline-none focus:border-blue-500"
+            onPaste={(e) => {
+              e.preventDefault()
+              const parsed = parsePaste(e.clipboardData.getData('text'))
+              if (!parsed.length) {
+                setStatus('No payments found in that text')
+                return
+              }
+              if (parsed.length > 20) setStatus(`Only the first 20 of ${parsed.length} payments were added`)
+              setRows(parsed.slice(0, 20))
+              setPasting(false)
+            }}
+          />
+        ) : null}
+
         <ul className="space-y-2">
           {rows.map((r, i) => {
-            const result = results?.find((x) => x.index === i)
             return (
               <li key={r.id} className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <span className="w-6 text-xs tabular-nums text-slate-400">{i + 1}</span>
@@ -167,7 +186,7 @@ export default function BatchPayScreen({
                   type="text"
                   placeholder="ztr_…"
                   value={r.to}
-                  disabled={busy}
+                  disabled={busy || r.sent}
                   onChange={(e) => setRow(r.id, { to: e.target.value })}
                   className="flex-1 rounded-xl border border-slate-200 px-3 py-2 font-mono text-sm outline-none focus:border-blue-500 disabled:opacity-60"
                 />
@@ -178,7 +197,7 @@ export default function BatchPayScreen({
                   step="0.01"
                   placeholder="USD"
                   value={r.amount}
-                  disabled={busy}
+                  disabled={busy || r.sent}
                   onChange={(e) => setRow(r.id, { amount: e.target.value })}
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500 sm:w-28 disabled:opacity-60"
                 />
@@ -187,15 +206,14 @@ export default function BatchPayScreen({
                   disabled={busy || rows.length <= 1}
                   onClick={() => {
                     setRows((prev) => prev.filter((x) => x.id !== r.id))
-                    setResults(null)
                   }}
                   className="text-xs font-semibold text-slate-400 hover:text-red-600 disabled:opacity-30"
                 >
                   Remove
                 </button>
-                {result ? (
-                  <span className={`text-xs font-semibold ${result.success ? 'text-emerald-600' : 'text-red-600'}`}>
-                    {result.success ? 'Sent' : result.message}
+                {r.sent || r.error ? (
+                  <span className={`text-xs font-semibold ${r.sent ? 'text-emerald-600' : 'text-red-600'}`}>
+                    {r.sent ? 'Sent' : r.error}
                   </span>
                 ) : null}
               </li>
@@ -211,7 +229,7 @@ export default function BatchPayScreen({
             <p className="mt-1 text-2xl font-bold tabular-nums">${preview.total.toFixed(2)}</p>
             <p className="text-sm text-slate-500">
               {preview.valid} payment{preview.valid === 1 ? '' : 's'} · fee $0.00
-              {rateIsDemo ? ` · ≈ ₦${Math.round(preview.total * ngnPerUsd).toLocaleString('en-NG')} (demo rate)` : ''}
+              {` · ≈ ₦${Math.round(preview.total * ngnPerUsd).toLocaleString('en-NG')}${rateIsDemo ? ' (fallback rate)' : ''}`}
             </p>
           </div>
           <button

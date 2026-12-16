@@ -43,6 +43,9 @@ OPay (naira) ──▶ Zitere ──▶ dollar stablecoin on Fiber ──▶ sen
 | NGN / USD rate | ✅ Real | Live market rate from [ExchangeRate-API](https://www.exchangerate-api.com) (free, keyless, updates daily), backup [fawazahmed0/exchange-api](https://github.com/fawazahmed0/exchange-api), refreshed every 30 min. Falls back to a fixed ₦1,600 = $1 only if both are down (the app then says "fallback") |
 | Add money via OPay | 🟡 Simulated | Converted at the live rate; no real naira moves. OPay merchant integration planned |
 | Cash out to naira | 🟡 Simulated | Balance updates; no real bank payout yet |
+| Savings vaults | ✅ Works (Zitere ledger) | Move dollars out of the spendable balance, with an optional unlock date the API enforces. Not locked on-chain |
+| Batch pay | ✅ Works (Zitere ledger) | Up to 20 `ztr_` IDs in one run, settled inside Zitere; Fiber invoices are not supported in a batch |
+| Escrow | ✅ Works (Zitere ledger) | Payer locks dollars for a seller, then releases or refunds them. Zitere holds the funds; the payer can refund at any time and there is no dispute process |
 | Balances / users | ✅ SQLite | Local `backend/data.sqlite` (a leftover `data.json` is imported once). Not a hosted database |
 
 ## Tech stack

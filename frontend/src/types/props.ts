@@ -120,7 +120,8 @@ export interface BatchPayScreenProps {
   fiberId?: string
   ngnPerUsd: number
   rateIsDemo?: boolean
-  onDone: (balanceUSD: number) => void
+  /** Called after a batch, with the new balance, or null when the outcome is unknown. */
+  onDone: (balanceUSD: number | null) => void
   onBack: () => void
   setStatus: SetStatus
 }
