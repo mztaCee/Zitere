@@ -37,6 +37,8 @@ export type SendOtpResponse = ApiResult<{
 export interface VerifyOtpRequest {
   email: string;
   otp: string;
+  /** Invite code from the link. Only used when this sign-in creates the account. */
+  referralCode?: string;
 }
 
 export type VerifyOtpResponse = ApiResult<{
@@ -73,6 +75,20 @@ export interface FiberAsset {
   name: string;
   network: 'testnet' | 'mainnet';
 }
+
+/* ---------- GET /api/referral (signed in) ---------- */
+
+export type ReferralResponse = ApiResult<{
+  referralCode: string;
+  /** Everyone who joined with this code, including after the bonus limit. */
+  invited: number;
+  /** How many of them earned the bonus. */
+  rewarded: number;
+  /** Invites per user that pay a bonus. */
+  maxRewarded: number;
+  /** Paid to both the inviter and the new user. */
+  bonusUSD: number;
+}>;
 
 /* ---------- POST /api/add-money ---------- */
 

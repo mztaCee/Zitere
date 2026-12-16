@@ -8,6 +8,7 @@ import type {
   PayInvoiceRequest,
   PayInvoiceResponse,
   PayProfileResponse,
+  ReferralResponse,
   User,
   UsernameCheckResponse,
   Escrow,
@@ -30,6 +31,15 @@ const MAX_USD = 1000;
 /** Referral bonus paid to both inviter and new user (demo dollars). */
 const REFERRAL_BONUS_USD = 0.5;
 
+/**
+ * Invites per user that pay a bonus. Later sign-ups still count as invited but pay nobody, so one
+ * code cannot be farmed with throwaway emails.
+ */
+const REFERRAL_MAX_REWARDED = 5;
+
+const invitedWith = (data: { users: Record<string, User> }, code: string) =>
+  Object.values(data.users).filter((u) => u.referredBy === code).length;
+
 /** A dollar amount rounded to cents, or null if it is not a positive number within limits. */
 function usd(value: unknown): number | null {
   const n = Math.round(Number(value) * 100) / 100;
@@ -44,7 +54,6 @@ function newFiberId(data: { users: Record<string, User> }): string {
     if (!Object.values(data.users).some((u) => u.fiberId === id)) return id;
   }
 }
-
 
 /** Short invite code. */
 function newReferralCode(data: { users: Record<string, User> }): string {
@@ -134,9 +143,7 @@ api.post('/send-otp', async (req: ApiRequest<'/api/send-otp'>, res: ApiResponse<
 api.post('/verify-otp', async (req: ApiRequest<'/api/verify-otp'>, res: ApiResponse<'/api/verify-otp'>) => {
   const email = typeof req.body.email === 'string' ? normaliseEmail(req.body.email) : null;
   const otp = typeof req.body.otp === 'string' ? req.body.otp.trim() : '';
-  const referralCode = typeof (req.body as { referralCode?: string }).referralCode === 'string'
-    ? (req.body as { referralCode: string }).referralCode.trim().toLowerCase()
-    : '';
+  const referralCode = typeof req.body.referralCode === 'string' ? req.body.referralCode.trim().toLowerCase() : '';
 
   if (!email || !/^\d+$/.test(otp) || otp.length !== OTP.length) {
     res.json({ success: false, message: `Enter the ${OTP.length}-digit code` });
@@ -170,11 +177,12 @@ api.post('/verify-otp', async (req: ApiRequest<'/api/verify-otp'>, res: ApiRespo
     user.referralCode = newReferralCode(data);
   }
 
-  // Credit referral bonus once, on first signup with a valid code
-  if (isNew && referralCode && !user.referredBy) {
-    const inviter = findByReferralCode(data, referralCode);
-    if (inviter && inviter.email !== email) {
-      user.referredBy = referralCode;
+  // Only the sign-in that creates the account can use an invite code
+  const inviter = isNew && referralCode ? findByReferralCode(data, referralCode) : undefined;
+  if (inviter && inviter.email !== email) {
+    const rewarded = invitedWith(data, referralCode) < REFERRAL_MAX_REWARDED;
+    user.referredBy = referralCode;
+    if (rewarded) {
       user.balanceUSD = Math.round((user.balanceUSD + REFERRAL_BONUS_USD) * 100) / 100;
       inviter.balanceUSD = Math.round((inviter.balanceUSD + REFERRAL_BONUS_USD) * 100) / 100;
       addTx(data, email, {
@@ -187,7 +195,7 @@ api.post('/verify-otp', async (req: ApiRequest<'/api/verify-otp'>, res: ApiRespo
         type: 'referral-bonus',
         amountUSD: REFERRAL_BONUS_USD,
         status: 'success',
-        note: `Referral bonus — someone joined with your code`,
+        note: 'Someone joined with your invite code',
       });
       console.log('Referral bonus credited:', inviter.email, '→', email);
     }
@@ -220,7 +228,7 @@ api.get('/me', requireAuth, (_req, res: Response<MeResponse, { email: string }>)
 });
 
 /** Invite link and simple referral stats for the signed-in user. */
-api.get('/referral', requireAuth, (_req, res: Response) => {
+api.get('/referral', requireAuth, (_req, res: Response<ReferralResponse, { email: string }>) => {
   const data = readData();
   const user = data.users[res.locals.email];
   if (!user) {
@@ -231,15 +239,16 @@ api.get('/referral', requireAuth, (_req, res: Response) => {
     user.referralCode = newReferralCode(data);
     writeData(data);
   }
-  const invited = Object.values(data.users).filter((u) => u.referredBy === user.referralCode).length;
+  const invited = invitedWith(data, user.referralCode);
   res.json({
     success: true,
     referralCode: user.referralCode,
     invited,
+    rewarded: Math.min(invited, REFERRAL_MAX_REWARDED),
+    maxRewarded: REFERRAL_MAX_REWARDED,
     bonusUSD: REFERRAL_BONUS_USD,
   });
 });
-
 
 /** Sets the full name and @username (first-time setup and Settings). */
 api.post('/profile', requireAuth, (req: ApiRequest<'/api/profile'>, res: AuthedResponse<'/api/profile'>) => {

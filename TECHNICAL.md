@@ -30,6 +30,7 @@ Working local demo with the full user flow, plus a live Fiber Network node on te
 | OPay payment         | Mocked     | Simulated delay + success, at the live rate |
 | Fiber channels       | Real (testnet) | CKB + cWBTC channels with public node `bottle`; test payments succeeded. Not yet used by the app screens |
 | Vaults, batch pay, escrow | Real (internal ledger) | SQLite balances only, not settled on Fiber |
+| Invite bonus         | Mocked     | $0.50 to each side, first 5 invites per user; ledger credit with no funds behind it |
 | Cash out             | Mocked     | Balance saved via `/api/cash-out`; no real bank payout |
 
 ## How to run
