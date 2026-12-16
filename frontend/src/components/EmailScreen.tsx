@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { sendOtp } from '../api'
+import { pendingReferral } from '../referral'
 import type { EmailScreenProps } from '../types'
 
 export default function EmailScreen({ onSent, setStatus }: EmailScreenProps) {
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
+  const [invite] = useState(pendingReferral)
   const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
 
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -38,6 +40,12 @@ export default function EmailScreen({ onSent, setStatus }: EmailScreenProps) {
     <form onSubmit={submit}>
       <h2 className="text-3xl font-extrabold tracking-tight">Get started</h2>
       <p className="mt-2 text-sm text-slate-500">Sign in or create your wallet with your email.</p>
+      {invite ? (
+        <p className="mt-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          You were invited. Code <span className="font-mono font-semibold">{invite}</span> will be applied if you
+          create a new account.
+        </p>
+      ) : null}
 
       <label className="mt-7 block text-xs font-semibold text-slate-600" htmlFor="zitere-email">
         Email address

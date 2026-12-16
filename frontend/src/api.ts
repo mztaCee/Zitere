@@ -10,6 +10,7 @@ import type {
   PayProfileResponse,
   CreateVaultResponse,
   ProfileResponse,
+  ReferralResponse,
   ReceiveResponse,
   VaultMoveResponse,
   SendOtpResponse,
@@ -20,6 +21,7 @@ import type {
   UsernameCheckResponse,
   VerifyOtpResponse,
 } from './types'
+import { clearReferral, pendingReferral } from './referral'
 
 /** API origin: empty when the backend serves the app; set VITE_API_URL for GitHub Pages. */
 const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
@@ -59,8 +61,12 @@ async function get<T>(path: string): Promise<T> {
 export const sendOtp = (email: string): Promise<SendOtpResponse> => post('/api/send-otp', { email })
 
 export async function verifyOtp(email: string, otp: string): Promise<VerifyOtpResponse> {
-  const data = await post('/api/verify-otp', { email, otp })
-  if (data.success) setToken(data.token)
+  const referralCode = pendingReferral()
+  const data = await post('/api/verify-otp', { email, otp, ...(referralCode ? { referralCode } : {}) })
+  if (data.success) {
+    setToken(data.token)
+    clearReferral()
+  }
   return data
 }
 
@@ -99,6 +105,17 @@ export const saveProfile = (fullName: string, username: string): Promise<Profile
 
 export const checkUsername = (username: string): Promise<UsernameCheckResponse> =>
   get(`/api/username/${encodeURIComponent(username)}`)
+
+/* ---------- invites ---------- */
+
+export const referral = (): Promise<ReferralResponse> => get('/api/referral')
+
+/** Link that opens sign-up with this invite code applied. */
+export function inviteLink(code: string) {
+  const url = new URL(BASE, window.location.origin)
+  url.searchParams.set('ref', code)
+  return url.toString()
+}
 
 /* ---------- public pay page ---------- */
 

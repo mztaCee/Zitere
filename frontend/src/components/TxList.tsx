@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Tx } from '../types'
-import { BankIcon, PlusIcon, ReceiveIcon, SendIcon, ShieldIcon } from './icons'
+import { BankIcon, PlusIcon, ReceiveIcon, SendIcon, ShieldIcon, UsersIcon } from './icons'
 
 const ICON: Record<Tx['type'], ReactNode> = {
   'add-money': <PlusIcon />,
@@ -13,6 +13,7 @@ const ICON: Record<Tx['type'], ReactNode> = {
   'escrow-lock': <ShieldIcon />,
   'escrow-release': <SendIcon />,
   'escrow-refund': <ReceiveIcon />,
+  'referral-bonus': <UsersIcon />,
 }
 
 const TILE: Record<Tx['type'], string> = {
@@ -25,6 +26,7 @@ const TILE: Record<Tx['type'], string> = {
   'escrow-lock': 'bg-amber-50 text-amber-700',
   'escrow-release': 'bg-emerald-50 text-emerald-600',
   'escrow-refund': 'bg-slate-100 text-slate-700',
+  'referral-bonus': 'bg-emerald-50 text-emerald-600',
 }
 
 const LABEL: Record<Tx['type'], string> = {
@@ -37,6 +39,7 @@ const LABEL: Record<Tx['type'], string> = {
   'escrow-lock': 'Locked in escrow',
   'escrow-release': 'Escrow released',
   'escrow-refund': 'Escrow refunded',
+  'referral-bonus': 'Invite bonus',
 }
 
 export function TxRow({ tx }: { tx: Tx }) {
@@ -46,6 +49,7 @@ export function TxRow({ tx }: { tx: Tx }) {
     tx.type === 'receive' ||
     tx.type === 'vault-out' ||
     tx.type === 'escrow-refund' ||
+    tx.type === 'referral-bonus' ||
     (tx.type === 'escrow-release' && tx.amountUSD > 0)
   const hasDetail = Boolean(tx.paymentHash || tx.onFiber || tx.note || tx.counterparty)
 

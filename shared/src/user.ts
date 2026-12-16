@@ -12,6 +12,10 @@ export interface User {
   fullName?: string;
   /** Unique handle shown as @username: 3-20 lowercase letters, digits or underscores. */
   username?: string;
+  /** Unique invite code for this user (e.g. "ada7x2"). */
+  referralCode?: string;
+  /** Referral code of the person who invited this user, if any. */
+  referredBy?: string;
 }
 
 export type TxType =
@@ -23,7 +27,8 @@ export type TxType =
   | 'vault-out'
   | 'escrow-lock'
   | 'escrow-release'
-  | 'escrow-refund';
+  | 'escrow-refund'
+  | 'referral-bonus';
 export type TxStatus = 'pending' | 'success' | 'failed';
 
 /** One entry in a user's history. */

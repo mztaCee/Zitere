@@ -35,6 +35,7 @@ const NAV: NavItem[] = [
   { screen: 'vaults', label: 'Vaults', icon: VaultIcon },
   { screen: 'escrow', label: 'Escrow', icon: LockIcon },
   { screen: 'batch-pay', label: 'Batch pay', icon: UsersIcon },
+  { screen: 'invite', label: 'Invite', icon: UsersIcon },
   { screen: 'settings', label: 'Settings', icon: SettingsIcon },
 ]
 
@@ -54,6 +55,7 @@ const TITLES: Partial<Record<Route, { title: string; subtitle: string }>> = {
   vaults: { title: 'Vaults', subtitle: 'Lock dollars away from everyday spending' },
   escrow: { title: 'Escrow', subtitle: 'Hold dollars until you release or refund them' },
   'batch-pay': { title: 'Batch pay', subtitle: 'Pay many Zitere IDs in one run' },
+  invite: { title: 'Invite friends', subtitle: 'Share your code and both get a bonus' },
   settings: { title: 'Profile & settings', subtitle: 'Your details, Fiber identity and preferences' },
 }
 

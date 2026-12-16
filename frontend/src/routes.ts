@@ -13,6 +13,7 @@ const ROUTES = [
   'vaults',
   'escrow',
   'batch-pay',
+  'invite',
   'settings',
 ] as const satisfies readonly Screen[]
 

@@ -46,6 +46,7 @@ OPay (naira) ──▶ Zitere ──▶ dollar stablecoin on Fiber ──▶ sen
 | Savings vaults | ✅ Works (Zitere ledger) | Move dollars out of the spendable balance, with an optional unlock date the API enforces. Not locked on-chain |
 | Batch pay | ✅ Works (Zitere ledger) | Up to 20 `ztr_` IDs in one run, settled inside Zitere; Fiber invoices are not supported in a batch |
 | Escrow | ✅ Works (Zitere ledger) | Payer locks dollars for a seller, then releases or refunds them. Zitere holds the funds; the payer can refund at any time and there is no dispute process |
+| Invite bonus | 🟡 Simulated | New users who join with an invite link get $0.50, and so does the inviter, for their first 5 invites. Credited on Zitere's ledger; no funds back it |
 | Balances / users | ✅ SQLite | Local `backend/data.sqlite` (a leftover `data.json` is imported once). Not a hosted database |
 
 ## Tech stack

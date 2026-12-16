@@ -8,6 +8,7 @@ import type {
   PayInvoiceRequest,
   PayInvoiceResponse,
   PayProfileResponse,
+  ReferralResponse,
   User,
   UsernameCheckResponse,
   Escrow,
@@ -20,12 +21,24 @@ import { asset, createUserInvoice, parseInvoice, payInvoice } from './fiber/paym
 import { claimTestDollars, faucetInfo } from './fiber/faucet.js';
 import { fiberRpc } from './fiber/rpc.js';
 import { otpProvider, normaliseEmail } from './otp/index.js';
-import { addTx, findByFiberId, findByUsername, findTx, readData, writeData, vaultsFor } from './store.js';
+import { addTx, findByFiberId, findByReferralCode, findByUsername, findTx, readData, writeData, vaultsFor } from './store.js';
 import { cleanName, cleanUsername, nameError, usernameError } from './profile.js';
 import type { ApiRequest, ApiResponse, AuthedResponse, StoredEscrow } from './types/index.js';
 
 /** Largest single amount in this demo, in dollars. */
 const MAX_USD = 1000;
+
+/** Referral bonus paid to both inviter and new user (demo dollars). */
+const REFERRAL_BONUS_USD = 0.5;
+
+/**
+ * Invites per user that pay a bonus. Later sign-ups still count as invited but pay nobody, so one
+ * code cannot be farmed with throwaway emails.
+ */
+const REFERRAL_MAX_REWARDED = 5;
+
+const invitedWith = (data: { users: Record<string, User> }, code: string) =>
+  Object.values(data.users).filter((u) => u.referredBy === code).length;
 
 /** A dollar amount rounded to cents, or null if it is not a positive number within limits. */
 function usd(value: unknown): number | null {
@@ -39,6 +52,15 @@ function newFiberId(data: { users: Record<string, User> }): string {
   for (;;) {
     const id = 'ztr_' + Array.from(crypto.randomBytes(8), (b) => alphabet[b % alphabet.length]).join('');
     if (!Object.values(data.users).some((u) => u.fiberId === id)) return id;
+  }
+}
+
+/** Short invite code. */
+function newReferralCode(data: { users: Record<string, User> }): string {
+  const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+  for (;;) {
+    const code = Array.from(crypto.randomBytes(6), (b) => alphabet[b % alphabet.length]).join('');
+    if (!Object.values(data.users).some((u) => u.referralCode === code)) return code;
   }
 }
 
@@ -121,6 +143,7 @@ api.post('/send-otp', async (req: ApiRequest<'/api/send-otp'>, res: ApiResponse<
 api.post('/verify-otp', async (req: ApiRequest<'/api/verify-otp'>, res: ApiResponse<'/api/verify-otp'>) => {
   const email = typeof req.body.email === 'string' ? normaliseEmail(req.body.email) : null;
   const otp = typeof req.body.otp === 'string' ? req.body.otp.trim() : '';
+  const referralCode = typeof req.body.referralCode === 'string' ? req.body.referralCode.trim().toLowerCase() : '';
 
   if (!email || !/^\d+$/.test(otp) || otp.length !== OTP.length) {
     res.json({ success: false, message: `Enter the ${OTP.length}-digit code` });
@@ -135,6 +158,7 @@ api.post('/verify-otp', async (req: ApiRequest<'/api/verify-otp'>, res: ApiRespo
 
   const data = readData();
   let user: User | undefined = data.users[email];
+  const isNew = !user;
 
   if (!user) {
     user = { email, balanceUSD: 0, createdAt: new Date().toISOString() };
@@ -146,6 +170,35 @@ api.post('/verify-otp', async (req: ApiRequest<'/api/verify-otp'>, res: ApiRespo
   if (!user.fiberId) {
     user.fiberId = newFiberId(data);
     console.log('Fiber identity created:', user.fiberId);
+  }
+
+  // Ensure every user has a referral code
+  if (!user.referralCode) {
+    user.referralCode = newReferralCode(data);
+  }
+
+  // Only the sign-in that creates the account can use an invite code
+  const inviter = isNew && referralCode ? findByReferralCode(data, referralCode) : undefined;
+  if (inviter && inviter.email !== email) {
+    const rewarded = invitedWith(data, referralCode) < REFERRAL_MAX_REWARDED;
+    user.referredBy = referralCode;
+    if (rewarded) {
+      user.balanceUSD = Math.round((user.balanceUSD + REFERRAL_BONUS_USD) * 100) / 100;
+      inviter.balanceUSD = Math.round((inviter.balanceUSD + REFERRAL_BONUS_USD) * 100) / 100;
+      addTx(data, email, {
+        type: 'referral-bonus',
+        amountUSD: REFERRAL_BONUS_USD,
+        status: 'success',
+        note: `Welcome bonus for joining with invite code ${referralCode}`,
+      });
+      addTx(data, inviter.email, {
+        type: 'referral-bonus',
+        amountUSD: REFERRAL_BONUS_USD,
+        status: 'success',
+        note: 'Someone joined with your invite code',
+      });
+      console.log('Referral bonus credited:', inviter.email, '→', email);
+    }
   }
 
   writeData(data);
@@ -171,6 +224,29 @@ api.get('/me', requireAuth, (_req, res: Response<MeResponse, { email: string }>)
     faucet: faucetInfo(user.email),
     vaults: data.vaults[user.email] ?? [],
     escrows: escrowsFor(data.escrows ?? [], user.email),
+  });
+});
+
+/** Invite link and simple referral stats for the signed-in user. */
+api.get('/referral', requireAuth, (_req, res: Response<ReferralResponse, { email: string }>) => {
+  const data = readData();
+  const user = data.users[res.locals.email];
+  if (!user) {
+    res.status(401).json({ success: false, message: 'Please sign in again' });
+    return;
+  }
+  if (!user.referralCode) {
+    user.referralCode = newReferralCode(data);
+    writeData(data);
+  }
+  const invited = invitedWith(data, user.referralCode);
+  res.json({
+    success: true,
+    referralCode: user.referralCode,
+    invited,
+    rewarded: Math.min(invited, REFERRAL_MAX_REWARDED),
+    maxRewarded: REFERRAL_MAX_REWARDED,
+    bonusUSD: REFERRAL_BONUS_USD,
   });
 });
 

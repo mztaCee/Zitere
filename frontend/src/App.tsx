@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { notify, statusToast } from './notify'
+import { captureReferral } from './referral'
 import { currentPath, isRoute, routeFromUrl, setUrl } from './routes'
 import type { FaucetInfo, FiberAsset, MeResponse, OtpSession, Screen, Tx, User, Vault, Escrow } from './types'
 import { BASE, claimFaucet, getToken, logout, me } from './api'
@@ -14,12 +15,15 @@ import TillScreen from './components/TillScreen'
 import VaultsScreen from './components/VaultsScreen'
 import BatchPayScreen from './components/BatchPayScreen'
 import EscrowScreen from './components/EscrowScreen'
+import InviteScreen from './components/InviteScreen'
 import ProfileSetupScreen from './components/ProfileSetupScreen'
 import SettingsScreen from './components/SettingsScreen'
 import PayPage from './components/PayPage'
 import DashboardLayout from './components/DashboardLayout'
 import AuthShell from './components/AuthShell'
 import { TxList } from './components/TxList'
+
+captureReferral()
 
 /** <base>pay/<ztr_ID> is the public page for paying a Zitere user. */
 const payMatch = /^pay\/(ztr_[a-z0-9-]+)$/i.exec(currentPath())
@@ -424,6 +428,12 @@ export default function App() {
             setEscrows(nextEscrows)
             void refresh()
           }}
+          onBack={backToWallet}
+        />
+      )}
+      {screen === 'invite' && (
+        <InviteScreen
+          setStatus={setStatus}
           onBack={backToWallet}
         />
       )}
