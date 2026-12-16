@@ -17,6 +17,9 @@ import {
   StoreIcon,
   ShieldIcon,
   SwapIcon,
+  VaultIcon,
+  LockIcon,
+  UsersIcon,
 } from './icons'
 
 type NavItem = { screen: Route; label: string; icon: (p: SVGProps<SVGSVGElement>) => ReactNode }
@@ -29,9 +32,9 @@ const NAV: NavItem[] = [
   { screen: 'receive', label: 'Receive', icon: ReceiveIcon },
   { screen: 'cash-out', label: 'Cash out', icon: BankIcon },
   { screen: 'till', label: 'Merchant till', icon: StoreIcon },
-  { screen: 'vaults', label: 'Vaults', icon: ShieldIcon },
-  { screen: 'escrow', label: 'Escrow', icon: ShieldIcon },
-  { screen: 'batch-pay', label: 'Batch pay', icon: SwapIcon },
+  { screen: 'vaults', label: 'Vaults', icon: VaultIcon },
+  { screen: 'escrow', label: 'Escrow', icon: LockIcon },
+  { screen: 'batch-pay', label: 'Batch pay', icon: UsersIcon },
   { screen: 'settings', label: 'Settings', icon: SettingsIcon },
 ]
 

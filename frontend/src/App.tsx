@@ -414,6 +414,7 @@ export default function App() {
       {screen === 'escrow' && (
         <EscrowScreen
           balanceUSD={balanceUSD}
+          fiberId={fiberId}
           escrows={escrows}
           ngnPerUsd={ngnPerUsd}
           rateIsDemo={rateIsDemo}

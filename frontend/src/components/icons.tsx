@@ -186,3 +186,42 @@ export const ShieldIcon = (p: IconProps) => (
     line={<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM8.5 12l2.5 2.5 4.5-5" />}
   />
 )
+export const VaultIcon = (p: IconProps) => (
+  <Duo
+    {...p}
+    tone={<rect x="3" y="4" width="18" height="15" rx="3" />}
+    line={
+      <>
+        <rect x="3" y="4" width="18" height="15" rx="3" />
+        <circle cx="12" cy="11.5" r="3.2" />
+        <path d="M12 8.3V7M12 16v-1.3M15.2 11.5h1.3M7.5 11.5h1.3M7 19v2M17 19v2" />
+      </>
+    }
+  />
+)
+export const LockIcon = (p: IconProps) => (
+  <Duo
+    {...p}
+    tone={<rect x="5" y="10.5" width="14" height="10" rx="2.5" />}
+    line={
+      <>
+        <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+        <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2" />
+      </>
+    }
+  />
+)
+export const UsersIcon = (p: IconProps) => (
+  <Duo
+    {...p}
+    tone={<circle cx="9" cy="8" r="3.5" />}
+    line={
+      <>
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8" />
+      </>
+    }
+  />
+)
+export const CloseIcon = (p: IconProps) => <Duo {...p} line={<path d="m6 6 12 12M18 6 6 18" />} />
+export const CheckIcon = (p: IconProps) => <Duo {...p} line={<path d="m5 12.5 4.5 4.5L19 7.5" />} />

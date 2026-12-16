@@ -128,6 +128,7 @@ export interface BatchPayScreenProps {
 
 export interface EscrowScreenProps {
   balanceUSD: number
+  fiberId?: string
   escrows: Escrow[]
   ngnPerUsd: number
   rateIsDemo?: boolean
