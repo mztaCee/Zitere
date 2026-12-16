@@ -14,6 +14,7 @@ import TillScreen from './components/TillScreen'
 import VaultsScreen from './components/VaultsScreen'
 import BatchPayScreen from './components/BatchPayScreen'
 import EscrowScreen from './components/EscrowScreen'
+import InviteScreen from './components/InviteScreen'
 import ProfileSetupScreen from './components/ProfileSetupScreen'
 import SettingsScreen from './components/SettingsScreen'
 import PayPage from './components/PayPage'
@@ -424,6 +425,12 @@ export default function App() {
             setEscrows(nextEscrows)
             void refresh()
           }}
+          onBack={backToWallet}
+        />
+      )}
+      {screen === 'invite' && (
+        <InviteScreen
+          setStatus={setStatus}
           onBack={backToWallet}
         />
       )}
