@@ -1,21 +1,15 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { payProfile, send } from '../api'
+import { useMemo, useState, type FormEvent } from 'react'
+import { send } from '../api'
 import { notify } from '../notify'
+import { cleanRecipient, recipientKey, useRecipients } from '../recipients'
 import Receipt from './Receipt'
 import { BackLink } from './flow'
 import { BoltIcon, CopyIcon, SendIcon } from './icons'
 import type { SendScreenProps, Tx } from '../types'
 
 type Mode = 'id' | 'invoice'
-/** Answer for one ID from the server; the shown state is derived from it during render. */
-type Checked = { id: string; found: boolean | null; name?: string; username?: string }
 
 const QUICK_USD = [1, 5, 10, 20]
-const ID_BODY = /^[a-z0-9-]{4,40}$/i
-
-/** "ztr_abc123", "abc123" or " ZTR_abc123 " all become "abc123". */
-const idBody = (raw: string) => raw.trim().replace(/^ztr_/i, '').toLowerCase()
-
 function Avatar({ id, tone }: { id: string; tone: 'me' | 'them' }) {
   return (
     <span
@@ -43,11 +37,12 @@ export default function SendScreen({
   const [invoice, setInvoice] = useState('')
   const [amount, setAmount] = useState('')
   const [busy, setBusy] = useState(false)
-  const [checked, setChecked] = useState<Checked>({ id: '', found: null })
   const [receipt, setReceipt] = useState<{ balanceUSD: number; tx: Tx } | null>(null)
 
-  const body = idBody(idInput)
-  const recipient = ID_BODY.test(body) ? `ztr_${body}` : ''
+  const key = recipientKey(idInput)
+  const lookup = useRecipients([key])(key)
+  const found = lookup.state === 'found' ? lookup : null
+  const recipient = found?.fiberId ?? key
   const isSelf = recipient !== '' && recipient === fiberId
   const usd = Math.round(Number(amount || 0) * 100) / 100
   const ngn = Math.round(usd * ngnPerUsd)
@@ -64,36 +59,7 @@ export default function SendScreen({
     return [...seen]
   }, [history, fiberId])
 
-  // Check the ID exists on this Zitere server while the user types.
-  const shouldCheck = mode === 'id' && recipient !== '' && !isSelf
-  useEffect(() => {
-    if (!shouldCheck) return
-    let live = true
-    const t = setTimeout(() => {
-      payProfile(recipient)
-        .then(
-          (r) =>
-            live &&
-            setChecked(
-              r.success
-                ? { id: recipient, found: true, name: r.fullName, username: r.username }
-                : { id: recipient, found: false },
-            ),
-        )
-        .catch(() => live && setChecked({ id: recipient, found: null }))
-    }, 350)
-    return () => {
-      live = false
-      clearTimeout(t)
-    }
-  }, [shouldCheck, recipient])
-
-  const lookup: { state: 'idle' | 'checking' | 'found' | 'missing' } = !shouldCheck
-    ? { state: 'idle' }
-    : checked.id !== recipient
-      ? { state: 'checking' }
-      : { state: checked.found === true ? 'found' : checked.found === false ? 'missing' : 'idle' }
-  const idReady = lookup.state === 'found'
+  const idReady = !isSelf && (found !== null || lookup.state === 'unknown')
   const amountOk = usd > 0 && usd <= balanceUSD
   const canSend = !busy && (mode === 'id' ? idReady && amountOk : invoice.trim().length > 40)
 
@@ -101,12 +67,12 @@ export default function SendScreen({
     try {
       const text = (await navigator.clipboard.readText()).trim()
       if (!text) return
-      if (text.length > 40) {
+      if (!recipientKey(text) && text.length > 40) {
         setMode('invoice')
         setInvoice(text)
       } else {
         setMode('id')
-        setIdInput(idBody(text))
+        setIdInput(cleanRecipient(text))
       }
     } catch {
       setStatus('Could not read the clipboard. Paste with your keyboard instead.')
@@ -116,9 +82,9 @@ export default function SendScreen({
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (mode === 'id') {
-      if (!recipient) return setStatus('Enter a Zitere ID')
+      if (!recipient) return setStatus('Enter an @username or Zitere ID')
       if (isSelf) return setStatus('That is your own ID')
-      if (lookup.state === 'missing') return setStatus(`No Zitere user with the ID ${recipient}`)
+      if (lookup.state === 'missing') return setStatus(`No Zitere user found for ${recipient}`)
       if (!usd) return setStatus('Enter an amount')
       if (usd > balanceUSD) return setStatus('Not enough balance')
     } else if (!invoice.trim()) return setStatus('Paste a Fiber invoice')
@@ -209,22 +175,22 @@ export default function SendScreen({
                       : 'ring-slate-200 focus-within:ring-blue-500'
                 }`}
               >
-                <span className="ml-3 rounded-lg bg-slate-900 px-2 py-1 font-mono text-sm font-bold text-white">ztr_</span>
                 <input
                   autoFocus
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck={false}
-                  placeholder="fbcs93t3"
+                  aria-label="Send to"
+                  placeholder="@username or ztr_ ID"
                   value={idInput}
-                  onChange={(e) => setIdInput(idBody(e.target.value))}
-                  className="w-full min-w-0 bg-transparent px-2.5 py-4 font-mono text-lg font-semibold outline-none placeholder:font-normal placeholder:text-slate-300"
+                  onChange={(e) => setIdInput(cleanRecipient(e.target.value))}
+                  className="w-full min-w-0 bg-transparent px-4 py-4 font-mono text-lg font-semibold outline-none placeholder:font-sans placeholder:font-normal placeholder:text-slate-300"
                 />
                 <span className="mr-4 shrink-0 text-xs font-semibold">
                   {lookup.state === 'checking' ? (
                     <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" />
                   ) : idReady ? (
-                    <span className="inline-block max-w-40 truncate align-middle text-emerald-600">{checked.name ? `${checked.name} ✓` : 'Found ✓'}</span>
+                    <span className="inline-block max-w-40 truncate align-middle text-emerald-600">{found ? `${found.name || 'Found'} ✓` : ''}</span>
                   ) : lookup.state === 'missing' ? (
                     <span className="text-rose-600">Not found</span>
                   ) : null}
@@ -234,10 +200,10 @@ export default function SendScreen({
                 {isSelf
                   ? 'That is your own ID.'
                   : lookup.state === 'missing'
-                    ? 'No Zitere user has this ID on this server. Check it, or ask them for a Fiber invoice instead.'
+                    ? 'No Zitere user found. Check the ID or @username, or ask them for a Fiber invoice instead.'
                     : idReady
-                      ? `${checked.name ? `Sending to ${checked.name}${checked.username ? ` (@${checked.username})` : ''}.` : 'Zitere user found.'} Money arrives instantly with no fee.`
-                      : 'Their Zitere ID, with or without ztr_.'}
+                      ? `${found?.name ? `Sending to ${found.name}${found.username ? ` (@${found.username})` : ''}.` : found ? 'Zitere user found.' : 'Could not check this person yet.'} Money arrives instantly with no fee.`
+                      : 'Their @username, Zitere ID or pay link.'}
               </p>
 
               {recents.length > 0 ? (
@@ -246,7 +212,7 @@ export default function SendScreen({
                     <button
                       key={r}
                       type="button"
-                      onClick={() => setIdInput(idBody(r))}
+                      onClick={() => setIdInput(r)}
                       className={`inline-flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3 text-xs font-semibold ring-1 transition-all ${
                         recipient === r ? 'bg-slate-950 text-white ring-slate-950' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50'
                       }`}
