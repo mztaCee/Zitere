@@ -32,7 +32,7 @@ React app ──HTTP──▶ Zitere backend (Express) ──JSON-RPC + Bearer t
   ```bash
   FIBER_RPC_URL=https://zitere-fiber-testnet.fly.dev
   FIBER_RPC_TOKEN=<backend token, shared privately by the team, never committed>
-  # FIBER_STABLECOIN=RUSD   # which whitelisted token is "the dollar" (default RUSD)
+  # FIBER_STABLECOIN=SUSD   # which whitelisted token is "the dollar" (default SUSD)
   ```
 
 - Code: `backend/src/fiber/rpc.ts` (RPC client, on-chain balances via `https://testnet.ckbapp.dev/`),
@@ -55,7 +55,7 @@ Without the token the node answers `{"error":{"code":-32999,"message":"Unauthori
 |---|---|
 | `Dockerfile` | Official `nervos/fiber:0.10.1` image plus our config and start script |
 | `start.sh` | Copies `config.yml` into the volume, writes the CKB key on first boot only, refuses to start without RPC auth |
-| `config.yml` | Official v0.10.1 testnet config with three changes, each marked `Zitere:` (node name, public RPC bind, cWBTC whitelisted next to RUSD) |
+| `config.yml` | Official v0.10.1 testnet config with our changes marked `Zitere:` (node name, public RPC bind, cWBTC and SUSD whitelisted next to RUSD) |
 | `fly.toml` | Fly app: RPC on HTTPS 443, P2P on 8228, always-on machine, 1 GB RAM, `/fiber` volume |
 
 No secrets are in this folder. They live in Fly secrets and in a private local backup.
@@ -110,6 +110,7 @@ biscuit generate --private-key-file biscuit-private.key token.datalog
 | Asset | Faucet | Notes |
 |---|---|---|
 | CKB | https://faucet.nervos.org | Paste the node address. Channels lock CKB (≈100 per side for CKB channels, ≈185 for token channels) |
+| **SUSD** (the dollar the app uses, 8 decimals) | https://susd.truthixify.dev | Sapa USD, run by community developer truthixify. 500 per claim, once per address every 12 hours. [Hub](https://susd.truthixify.dev/hub) opens one 500 SUSD inbound channel per day, and only to a node with no SUSD channel to it yet. No real value |
 | cWBTC (test token, 8 decimals) | https://faucet-cwbtc.ckb.dev | Pays the node address directly, 100 per claim. Public nodes accept channels ≥ 10 cWBTC |
 | RUSD (test dollar, 8 decimals) | https://testnet0815.stablepp.xyz/faucet | **Broken** (script error 26, [fiber#1826](https://github.com/nervosnetwork/fiber/issues/1826)). Alternative: borrow RUSD against CKB in the Stable++ testnet app with a JoyID wallet, then send it to the node address. Public nodes accept RUSD channels ≥ 20 RUSD |
 
@@ -122,6 +123,11 @@ biscuit generate --private-key-file biscuit-private.key token.datalog
 
 | `zitere-merchant-testnet` (our demo payer) | cWBTC | opened by merchant: 20 cWBTC | `0x48a48876…b94c157f` | outpoint `0x1e732ead…54f1608c` |
 | `zitere-merchant-testnet` (test-dollar faucet, 11 Dec) | cWBTC | opened by merchant: 70 cWBTC | — | [`0xe9fdb7b0…7834dd81`](https://explorer.nervos.org/aggron/transaction/0xe9fdb7b0a265ff4293744b48785d925afceb6fdea66b1933518a97a97834dd81) |
+| `zitere-merchant-testnet` (test-dollar faucet, 16 Dec) | SUSD | opened by merchant: 400 SUSD | `0xc1c90f03…876475ae` | [`0x9e0ebe5b…6b6d214d`](https://explorer.nervos.org/aggron/transaction/0x9e0ebe5bb77d557555107f841794373106647ff91c479c43c69b990b6b6d214d) |
+| `susd-pudge-hub` (SUSD public hub) | SUSD | 300 SUSD | `0x2255a240…2749d7f1` | [`0xe52eb147…3aa1f53b`](https://explorer.nervos.org/aggron/transaction/0xe52eb147adbf2e07fc27c1787acf5960737904214e09edf1fbfb242d3aa1f53b) |
+
+Open SUSD channels one at a time: each ties up ~185 CKB, and a second one started before the first is
+funded fails with `capacity not enough`.
 
 Bottle: pubkey `02b6d4e3ab86a2ca2fad6fae0ecb2e1e559e0b911939872a90abdda6d20302be71`,
 address `/dns4/bottle.fiber.channel/tcp/8119/p2p/QmXen3eUHhywmutEzydCsW4hXBoeVmdET2FJvMX69XJ1Eo`.
@@ -138,6 +144,7 @@ address `/dns4/bottle.fiber.channel/tcp/8119/p2p/QmXen3eUHhywmutEzydCsW4hXBoeVmd
 | 5 | `open_channel` 20 cWBTC to bottle | Pass: `ChannelReady` in ~60 s |
 | 6 | `send_payment` (keysend) 1 cWBTC to bottle | Pass: `Success` in ~3 s, fee 0, balances 20/0 → 19/1 |
 | 7 | Backend `GET /api/fiber/status` against the live node | Pass |
+| — | SUSD, 16 Dec, through the backend: merchant pays a $1.50 invoice; $1 test-dollar claim; user pays the SUSD hub $1; hub pays a user $0.50 | Pass: every balance correct, fee 0 |
 | — | RUSD channel | Blocked: no testnet RUSD yet (faucet broken) |
 | 9 | Merchant node (`fly.merchant.toml`) funded (10,200 CKB, 100 cWBTC), `connect_peer` to Zitere's node, `open_channel` 20 cWBTC | Pass: `ChannelReady` in ~40 s (9 Dec) |
 | 10 | Receive: backend `/api/receive` issues a $1.50 invoice for `ztr_c78mykaj`; merchant node pays it | Pass: `Success` in ~1 s, fee 0; watcher marks it paid and credits the user $1.50 |

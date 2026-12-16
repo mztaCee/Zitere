@@ -43,7 +43,7 @@ export const FIBER = {
   /** CKB chain RPC, for on-chain balances. */
   ckbRpcUrl: process.env.CKB_RPC_URL ?? 'https://testnet.ckbapp.dev/',
   /** Which whitelisted UDT is Zitere's dollar. */
-  stablecoin: process.env.FIBER_STABLECOIN ?? 'RUSD',
+  stablecoin: process.env.FIBER_STABLECOIN || 'SUSD',
 };
 
 export const fiberEnabled = Boolean(FIBER.rpcUrl && FIBER.rpcToken);

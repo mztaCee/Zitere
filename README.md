@@ -38,7 +38,7 @@ OPay (naira) ──▶ Zitere ──▶ dollar stablecoin on Fiber ──▶ sen
 | Fiber channels and payments | ✅ Real (testnet) | CKB and token channels open with a public node; payments settle in ~2–3 s with 0 fee ([details](fiber-node/README.md#what-was-tested-8-dec-2026-testnet)) |
 | Fiber identity per user | ✅ Real (testnet) | Each `ztr_` ID gets real Fiber invoices from Zitere's node; when Fiber reports one paid, that user is credited. Tested 9 Dec: another Fiber node paid a `ztr_` invoice and the balance went up. Next: the user's own Fiber node key via fiber-js |
 | Send / receive in the app | ✅ Real (testnet) | Receive: invoice + pay link + QR for your `ztr_` ID. Send: pay any Fiber invoice from Zitere's node (refunded if it fails) or another `ztr_` ID instantly inside Zitere. Payments settle in ~1–2 s, fee 0 |
-| Dollar stablecoin | ⚠️ Testnet | Public RUSD faucet is broken ([fiber#1826](https://github.com/nervosnetwork/fiber/issues/1826)); channels use testnet tokens until RUSD is sourced |
+| Dollar stablecoin | ✅ Real (testnet) | [SUSD (Sapa USD)](https://susd.truthixify.dev), a community testnet dollar with no real value, used because the RUSD faucet is broken ([fiber#1826](https://github.com/nervosnetwork/fiber/issues/1826)) |
 | Test dollars (faucet) | ✅ Real (testnet) | "Get test dollars" in the wallet: a second Fiber node (`zitere-merchant-testnet`) pays a real Fiber invoice to the user's `ztr_` ID, $1 per claim, $3 per user. Not real money |
 | NGN / USD rate | ✅ Real | Live market rate from [ExchangeRate-API](https://www.exchangerate-api.com) (free, keyless, updates daily), backup [fawazahmed0/exchange-api](https://github.com/fawazahmed0/exchange-api), refreshed every 30 min. Falls back to a fixed ₦1,600 = $1 only if both are down (the app then says "fallback") |
 | Add money via OPay | 🟡 Simulated | Converted at the live rate; no real naira moves. OPay merchant integration planned |
@@ -107,7 +107,7 @@ Nobody needs to run a node locally. Setup, deploy, funding, channels and test re
 ## Roadmap
 1. Real Fiber identity per user: `ztr_` ID → Fiber invoices and pay links credited to that user
 2. Send and receive dollars in the app over Fiber, with payment history and explorer links
-3. Dollar stablecoin on testnet (RUSD via Stable++, or a Zitere test dollar)
+3. Dollar stablecoin on testnet: done with SUSD
 4. A hosted database (SQLite is local only). Live NGN/USD rate: done
 5. OPay merchant collection for real naira in, plus bank/OPay payout for cash out
 6. Each user's own Fiber node identity (fiber-js in the browser, with Zitere as their channel provider); mainnet with a production stablecoin (e.g. USDI) and KYC limits
