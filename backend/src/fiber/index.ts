@@ -4,7 +4,7 @@ import { ckbBalance, hexToBigInt, nodeInfo, udtBalance } from './rpc.js';
 
 export { fiberRpc } from './rpc.js';
 
-/** CKB and RUSD both use 8 decimals. */
+/** CKB and the testnet dollars (SUSD, RUSD) all use 8 decimals. */
 const DECIMALS = 8;
 const toUnits = (raw: bigint) => Number(raw) / 10 ** DECIMALS;
 
