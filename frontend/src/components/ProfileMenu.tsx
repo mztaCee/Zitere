@@ -3,13 +3,14 @@ import { payLink } from '../api'
 import { notify } from '../notify'
 import { initialsOf } from '../profile'
 import { ChevronDownIcon, CopyIcon, LinkIcon, ListIcon, LogoutIcon, UserIcon } from './icons'
-import type { Screen, User } from '../types'
+import type { Route } from '../routes'
+import type { User } from '../types'
 
 interface ProfileMenuProps {
   user: User | null
   email: string
   fiberId: string
-  onNavigate: (screen: Screen) => void
+  onNavigate: (screen: Route) => void
   onSignOut: () => void
 }
 
@@ -51,7 +52,7 @@ export default function ProfileMenu({ user, email, fiberId, onNavigate, onSignOu
     }
   }, [open])
 
-  function go(screen: Screen) {
+  function go(screen: Route) {
     setOpen(false)
     onNavigate(screen)
   }

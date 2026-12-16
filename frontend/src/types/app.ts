@@ -1,6 +1,7 @@
 /** Screens the single-card app can show. */
 export type Screen =
   | 'loading'
+  | 'offline'
   | 'email'
   | 'otp'
   | 'wallet'

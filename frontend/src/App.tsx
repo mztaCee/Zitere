@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { notify, statusToast } from './notify'
+import { currentPath, isRoute, routeFromUrl, setUrl } from './routes'
 import type { FaucetInfo, FiberAsset, MeResponse, OtpSession, Screen, Tx, User, Vault, Escrow } from './types'
 import { BASE, claimFaucet, getToken, logout, me } from './api'
 import EmailScreen from './components/EmailScreen'
@@ -21,9 +22,7 @@ import AuthShell from './components/AuthShell'
 import { TxList } from './components/TxList'
 
 /** <base>pay/<ztr_ID> is the public page for paying a Zitere user. */
-const payMatch = /^pay\/(ztr_[a-z0-9-]+)\/?$/i.exec(
-  window.location.pathname.startsWith(BASE) ? window.location.pathname.slice(BASE.length) : '',
-)
+const payMatch = /^pay\/(ztr_[a-z0-9-]+)$/i.exec(currentPath())
 
 function Card({
   children,
@@ -93,13 +92,18 @@ export default function App() {
   /** Newest payment that arrived while the app was open; the Receive card flips to show it. */
   const [latestIncoming, setLatestIncoming] = useState<Tx | null>(null)
 
+  /** Opens a screen. Dashboard screens also get their URL, so refresh, back and forward work. */
   function go(next: Screen) {
     notify.clear()
+    if (isRoute(next)) {
+      setUrl(next)
+      window.scrollTo(0, 0)
+    }
     setScreen(next)
   }
 
-  const apply = useCallback((data: MeResponse | null) => {
-    if (!data?.success) {
+  const apply = useCallback((data: MeResponse) => {
+    if (!data.success) {
       setScreen('email')
       return false
     }
@@ -124,17 +128,36 @@ export default function App() {
     return true
   }, [])
 
-  const refresh = useCallback(() => me().catch(() => null).then(apply), [apply])
+  /** Reloads the account in the background. A failed request keeps what is on screen. */
+  const refresh = useCallback(
+    () =>
+      me()
+        .catch(() => null)
+        .then((data) => {
+          if (data) apply(data)
+        }),
+    [apply],
+  )
 
-  /** Loads the account, then opens the wallet, or the profile setup if the user has no name yet. */
+  /** Loads the account, then opens the screen in the URL, or the profile setup if the user has no name yet. */
   const enter = useCallback(
     () =>
       me()
         .catch(() => null)
         .then((data) => {
-          if (!apply(data) || !data?.success) return
+          if (!data) {
+            setScreen('offline')
+            return
+          }
+          if (!apply(data) || !data.success) return
           notify.clear()
-          setScreen(data.user.fullName && data.user.username ? 'wallet' : 'setup')
+          if (!data.user.fullName || !data.user.username) {
+            setScreen('setup')
+            return
+          }
+          const route = routeFromUrl()
+          setUrl(route, { replace: true }) // tidies unknown paths
+          setScreen(route)
         }),
     [apply],
   )
@@ -145,7 +168,7 @@ export default function App() {
   }, [enter])
 
   // Pick up payments that arrive while the dashboard is open.
-  const signedIn = screen !== 'email' && screen !== 'otp' && screen !== 'loading' && screen !== 'setup'
+  const signedIn = isRoute(screen)
   // Poll faster while a screen is waiting for money to arrive.
   const watching = screen === 'receive' || screen === 'till'
   useEffect(() => {
@@ -155,6 +178,17 @@ export default function App() {
     }, watching ? 4_000 : 15_000)
     return () => clearInterval(id)
   }, [signedIn, watching, refresh])
+
+  // Browser back / forward.
+  useEffect(() => {
+    if (!signedIn || payMatch) return
+    const onPop = () => {
+      notify.clear()
+      setScreen(routeFromUrl())
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [signedIn])
 
   async function getTestDollars() {
     setClaiming(true)
@@ -188,11 +222,10 @@ export default function App() {
       </Card>
     )
 
-  const auth = screen === 'email' || screen === 'otp' || screen === 'loading' || screen === 'setup'
-
   async function signOut() {
     await logout()
     setUser(null)
+    setUrl('wallet', { replace: true })
     go('email')
   }
 
@@ -203,7 +236,25 @@ export default function App() {
       </Card>
     )
 
-  if (auth)
+  if (screen === 'offline')
+    return (
+      <Card>
+        <p className="font-semibold text-slate-900">Could not reach Zitere</p>
+        <p className="mt-1 text-sm text-slate-500">You are still signed in. Check your connection and try again.</p>
+        <button
+          type="button"
+          onClick={() => {
+            setScreen('loading')
+            void enter()
+          }}
+          className="mt-4 rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+        >
+          Try again
+        </button>
+      </Card>
+    )
+
+  if (!isRoute(screen))
     return (
       <AuthShell step={screen === 'email' ? 0 : screen === 'otp' ? 1 : 2}>
         {screen === 'email' && (
@@ -232,8 +283,8 @@ export default function App() {
             onSignOut={() => void signOut()}
             onDone={(saved) => {
               setUser(saved)
+              go(routeFromUrl())
               notify.success(`Welcome, ${saved.fullName?.split(' ')[0] ?? ''}`, `You're @${saved.username} on Zitere`)
-              setScreen('wallet')
             }}
           />
         )}

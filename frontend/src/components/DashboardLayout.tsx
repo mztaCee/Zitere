@@ -1,8 +1,10 @@
-import type { ReactNode, SVGProps } from 'react'
+import { useEffect, type ReactNode, type SVGProps } from 'react'
 import { BASE } from '../api'
 import { firstNameOf, initialsOf } from '../profile'
+import type { Route } from '../routes'
+import NavLink from './NavLink'
 import ProfileMenu from './ProfileMenu'
-import type { Screen, User } from '../types'
+import type { User } from '../types'
 import {
   BankIcon,
   HomeIcon,
@@ -17,7 +19,7 @@ import {
   SwapIcon,
 } from './icons'
 
-type NavItem = { screen: Screen; label: string; icon: (p: SVGProps<SVGSVGElement>) => ReactNode }
+type NavItem = { screen: Route; label: string; icon: (p: SVGProps<SVGSVGElement>) => ReactNode }
 
 const NAV: NavItem[] = [
   { screen: 'wallet', label: 'Dashboard', icon: HomeIcon },
@@ -34,12 +36,12 @@ const NAV: NavItem[] = [
 ]
 
 /** Sidebar skips these: the dashboard already has Send / Receive / Cash out action buttons. */
-const SIDEBAR_HIDDEN: Screen[] = ['send', 'receive', 'cash-out']
+const SIDEBAR_HIDDEN: Route[] = ['send', 'receive', 'cash-out']
 
 /** Five main destinations for the phone bottom bar. */
-const MOBILE_NAV: Screen[] = ['wallet', 'send', 'add-money', 'receive', 'transactions']
+const MOBILE_NAV: Route[] = ['wallet', 'send', 'add-money', 'receive', 'transactions']
 
-const TITLES: Partial<Record<Screen, { title: string; subtitle: string }>> = {
+const TITLES: Partial<Record<Route, { title: string; subtitle: string }>> = {
   transactions: { title: 'Transactions', subtitle: 'Everything that moved in and out of your wallet' },
   'add-money': { title: 'Add money', subtitle: 'Top up your dollar balance from OPay' },
   send: { title: 'Send', subtitle: 'Pay a Fiber invoice or another Zitere user' },
@@ -53,13 +55,13 @@ const TITLES: Partial<Record<Screen, { title: string; subtitle: string }>> = {
 }
 
 interface DashboardLayoutProps {
-  screen: Screen
+  screen: Route
   email: string
   user: User | null
   fiberId: string
   ngnPerUsd: number
   rateIsDemo: boolean
-  onNavigate: (screen: Screen) => void
+  onNavigate: (screen: Route) => void
   onSignOut: () => void
   children: ReactNode
 }
@@ -78,6 +80,13 @@ export default function DashboardLayout({
   const page = TITLES[screen]
   const name = firstNameOf(user?.fullName, email)
 
+  useEffect(() => {
+    document.title = page ? `${page.title} · Zitere` : 'Zitere'
+    return () => {
+      document.title = 'Zitere'
+    }
+  }, [page])
+
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
       {/* Sidebar (desktop) */}
@@ -92,10 +101,11 @@ export default function DashboardLayout({
           {NAV.filter((n) => !SIDEBAR_HIDDEN.includes(n.screen)).map(({ screen: target, label, icon: Icon }) => {
             const active = screen === target
             return (
-              <button
+              <NavLink
                 key={target}
-                type="button"
-                onClick={() => onNavigate(target)}
+                to={target}
+                active={active}
+                onNavigate={onNavigate}
                 className={`group relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm transition-all ${
                   active
                     ? 'bg-slate-950 font-semibold text-white shadow-lg shadow-slate-900/15'
@@ -112,7 +122,7 @@ export default function DashboardLayout({
                   <Icon width={18} height={18} />
                 </span>
                 {label}
-              </button>
+              </NavLink>
             )
           })}
         </nav>
@@ -198,10 +208,11 @@ export default function DashboardLayout({
             const active = screen === target
             if (target === 'add-money') {
               return (
-                <button
+                <NavLink
                   key={target}
-                  type="button"
-                  onClick={() => onNavigate(target)}
+                  to={target}
+                  active={active}
+                  onNavigate={onNavigate}
                   aria-label="Add money"
                   className="flex flex-col items-center pb-1.5"
                 >
@@ -209,14 +220,15 @@ export default function DashboardLayout({
                     <Icon width={26} height={26} />
                   </span>
                   <span className={`mt-1 text-[10px] font-semibold ${active ? 'text-white' : 'text-slate-400'}`}>Add</span>
-                </button>
+                </NavLink>
               )
             }
             return (
-              <button
+              <NavLink
                 key={target}
-                type="button"
-                onClick={() => onNavigate(target)}
+                to={target}
+                active={active}
+                onNavigate={onNavigate}
                 className={`flex flex-col items-center gap-1 pb-1.5 pt-1 text-[10px] font-semibold transition-colors ${
                   active ? 'text-white' : 'text-slate-400'
                 }`}
@@ -225,7 +237,7 @@ export default function DashboardLayout({
                   <Icon width={20} height={20} />
                 </span>
                 {target === 'wallet' ? 'Home' : target === 'transactions' ? 'Activity' : item.label}
-              </button>
+              </NavLink>
             )
           })}
         </div>
