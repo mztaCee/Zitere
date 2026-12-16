@@ -104,14 +104,17 @@ db.exec(`
 const userColumns = db.prepare('PRAGMA table_info(users)').all() as unknown as { name: string }[];
 if (!userColumns.some((c) => c.name === 'full_name')) db.exec('ALTER TABLE users ADD COLUMN full_name TEXT');
 if (!userColumns.some((c) => c.name === 'username')) db.exec('ALTER TABLE users ADD COLUMN username TEXT');
+if (!userColumns.some((c) => c.name === 'referral_code')) db.exec('ALTER TABLE users ADD COLUMN referral_code TEXT');
+if (!userColumns.some((c) => c.name === 'referred_by')) db.exec('ALTER TABLE users ADD COLUMN referred_by TEXT');
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_username ON users(username) WHERE username IS NOT NULL');
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_referral_code ON users(referral_code) WHERE referral_code IS NOT NULL');
 
 // Databases created before invoices had a label column.
 const invoiceColumns = db.prepare('PRAGMA table_info(invoices)').all() as unknown as { name: string }[];
 if (!invoiceColumns.some((c) => c.name === 'label')) db.exec('ALTER TABLE invoices ADD COLUMN label TEXT');
 
 const insertUser = db.prepare(
-  'INSERT INTO users (email, balance_cents, created_at, fiber_id, full_name, username) VALUES (?, ?, ?, ?, ?, ?)',
+  'INSERT INTO users (email, balance_cents, created_at, fiber_id, full_name, username, referral_code, referred_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
 );
 const insertSession = db.prepare('INSERT INTO sessions (token_hash, email, expires_at) VALUES (?, ?, ?)');
 const insertInvoice = db.prepare(
@@ -169,6 +172,8 @@ type UserRow = {
   fiber_id: string | null;
   full_name: string | null;
   username: string | null;
+  referral_code: string | null;
+  referred_by: string | null;
 };
 
 type SessionRow = { token_hash: string; email: string; expires_at: number };
@@ -202,7 +207,9 @@ type HistoryRow = {
 
 function readUsers(): Data['users'] {
   const users: Data['users'] = {};
-  for (const row of rows<UserRow>('SELECT email, balance_cents, created_at, fiber_id, full_name, username FROM users')) {
+  for (const row of rows<UserRow>(
+    'SELECT email, balance_cents, created_at, fiber_id, full_name, username, referral_code, referred_by FROM users',
+  )) {
     users[row.email] = {
       email: row.email,
       balanceUSD: dollars(row.balance_cents),
@@ -210,6 +217,8 @@ function readUsers(): Data['users'] {
       ...(row.fiber_id ? { fiberId: row.fiber_id } : {}),
       ...(row.full_name ? { fullName: row.full_name } : {}),
       ...(row.username ? { username: row.username } : {}),
+      ...(row.referral_code ? { referralCode: row.referral_code } : {}),
+      ...(row.referred_by ? { referredBy: row.referred_by } : {}),
     };
   }
   return users;
@@ -346,7 +355,16 @@ export function writeData(data: Data): void {
     db.exec('DELETE FROM users');
 
     for (const [email, user] of Object.entries(data.users)) {
-      insertUser.run(email, cents(user.balanceUSD), user.createdAt, str(user.fiberId), str(user.fullName), str(user.username));
+      insertUser.run(
+        email,
+        cents(user.balanceUSD),
+        user.createdAt,
+        str(user.fiberId),
+        str(user.fullName),
+        str(user.username),
+        str(user.referralCode),
+        str(user.referredBy),
+      );
     }
     for (const [tokenHash, session] of Object.entries(data.sessions)) {
       insertSession.run(tokenHash, session.email, session.expiresAt);
@@ -435,6 +453,12 @@ export function findByUsername(data: Data, username: string) {
 /** Finds the user that owns a ztr_ identity. */
 export function findByFiberId(data: Data, fiberId: string) {
   return Object.values(data.users).find((u) => u.fiberId === fiberId);
+}
+
+/** Finds the user that owns a referral code. */
+export function findByReferralCode(data: Data, code: string) {
+  const c = code.toLowerCase();
+  return Object.values(data.users).find((u) => u.referralCode === c);
 }
 
 /** Ensure the vaults array for an email exists. */
