@@ -18,7 +18,9 @@ import {
   ReceiveIcon,
   SendIcon,
   ShieldIcon,
-  SwapIcon,
+  VaultIcon,
+  LockIcon,
+  UsersIcon,
 } from './icons'
 
 import { HIDE_KEY } from '../profile'
@@ -265,7 +267,7 @@ export default function WalletScreen({
             <QuickTile
               title="Savings vaults"
               detail={vaultedUSD > 0 ? `${vaulted} locked away` : 'Lock dollars away from everyday spending.'}
-              icon={<ShieldIcon />}
+              icon={<VaultIcon />}
               gradient="from-indigo-500 to-violet-700 shadow-violet-500/30"
               onClick={onVaults}
               cta="Open vaults"
@@ -275,7 +277,7 @@ export default function WalletScreen({
             <QuickTile
               title="Escrow"
               detail="Lock dollars for a seller. Release when the work is done."
-              icon={<ShieldIcon />}
+              icon={<LockIcon />}
               gradient="from-amber-500 to-orange-700 shadow-orange-500/30"
               onClick={onEscrow}
               cta="Open escrow"
@@ -285,7 +287,7 @@ export default function WalletScreen({
             <QuickTile
               title="Batch pay"
               detail="Pay freelancers or a roster — up to 20 ztr_ IDs at once."
-              icon={<SwapIcon />}
+              icon={<UsersIcon />}
               gradient="from-cyan-500 to-blue-700 shadow-cyan-500/30"
               onClick={onBatchPay}
               cta="Open batch pay"

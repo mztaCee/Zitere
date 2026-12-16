@@ -14,7 +14,7 @@ Product Hackathon (deadline **18 Dec 2026, 23:59 UTC**).
 
 | Path | What |
 |---|---|
-| `frontend/` | React 19 + Vite + Tailwind 4 + TypeScript. One component per screen in `src/components/`; `src/api.ts` is the only place that calls the backend |
+| `frontend/` | React 19 + Vite + Tailwind 4 + TypeScript. One component per screen in `src/components/`; `src/api.ts` is the only place that calls the backend; `src/routes.ts` maps screens to URLs (add new dashboard screens there) |
 | `backend/` | Express 5 + TypeScript. `src/routes.ts` (all `/api` endpoints), `src/auth.ts` (sessions), `src/store.ts` (SQLite), `src/otp/` (email codes), `src/fiber/` (Fiber RPC client, invoices, payments) |
 | `shared/` | `@zitere/shared`: request/response types for every endpoint. Change the contract here first; both sides type-check against it |
 | `fiber-node/` | Docker + Fly.io config for Zitere's Fiber nodes (`fly.toml` main node, `fly.merchant.toml` demo payer). See its README |
