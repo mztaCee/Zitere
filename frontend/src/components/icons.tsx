@@ -225,3 +225,22 @@ export const UsersIcon = (p: IconProps) => (
 )
 export const CloseIcon = (p: IconProps) => <Duo {...p} line={<path d="m6 6 12 12M18 6 6 18" />} />
 export const CheckIcon = (p: IconProps) => <Duo {...p} line={<path d="m5 12.5 4.5 4.5L19 7.5" />} />
+export const SunIcon = (p: IconProps) => (
+  <Duo
+    {...p}
+    tone={<circle cx="12" cy="12" r="4" />}
+    line={
+      <>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6" />
+      </>
+    }
+  />
+)
+export const MoonIcon = (p: IconProps) => (
+  <Duo
+    {...p}
+    tone={<path d="M19 13.5A7.5 7.5 0 1 1 10.5 5 6 6 0 0 0 19 13.5z" />}
+    line={<path d="M19 13.5A7.5 7.5 0 1 1 10.5 5 6 6 0 0 0 19 13.5z" />}
+  />
+)
