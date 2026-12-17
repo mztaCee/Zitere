@@ -27,4 +27,5 @@ export function applyTheme(mode?: ThemeMode): void {
 export function setTheme(mode: ThemeMode): void {
   localStorage.setItem(THEME_KEY, mode)
   applyTheme(mode)
+  window.dispatchEvent(new Event('zitere-theme'))
 }
