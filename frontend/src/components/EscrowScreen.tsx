@@ -84,7 +84,7 @@ export default function EscrowScreen({
       <BackLink onClick={onBack} disabled={busy} />
 
       <form onSubmit={create} className="grid grid-cols-1 gap-5 lg:grid-cols-5">
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 lg:col-span-3">
+        <div className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-7 lg:col-span-3">
           <FieldLabel>Who are you paying?</FieldLabel>
           <IdInput
             label="Seller's Zitere ID"
@@ -102,14 +102,14 @@ export default function EscrowScreen({
             <FieldLabel
               aside={
                 <>
-                  Available <span className="font-semibold text-slate-800">{usdText(balanceUSD)}</span>
+                  Available <span className="font-semibold text-slate-800 dark:text-slate-100">{usdText(balanceUSD)}</span>
                 </>
               }
             >
               Amount to lock
             </FieldLabel>
             <AmountInput label="Amount to lock" value={amount} onChange={setAmount} disabled={busy} bad={tooMuch} />
-            <p className={`mt-2 text-xs ${tooMuch ? 'font-semibold text-rose-600' : 'text-slate-500'}`}>
+            <p className={`mt-2 text-xs ${tooMuch ? 'font-semibold text-rose-600' : 'text-slate-500 dark:text-slate-400'}`}>
               {overBalance
                 ? 'More than your balance'
                 : tooMuch
@@ -137,18 +137,18 @@ export default function EscrowScreen({
               value={note}
               disabled={busy}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full rounded-2xl bg-slate-50 px-4 py-3.5 text-sm font-medium outline-none ring-1 ring-slate-200 placeholder:font-normal placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-2xl bg-slate-50 dark:bg-slate-950 px-4 py-3.5 text-sm font-medium outline-none ring-1 ring-slate-200 dark:ring-slate-700 placeholder:font-normal placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500"
             />
           </div>
         </div>
 
         <div className="lg:col-span-2">
           <GlowPanel className="lg:sticky lg:top-24">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Held by Zitere</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Held by Zitere</p>
             <div className="mt-5 flex items-start">
               <Party id={fiberId} label="You" />
               <span className="mt-6 flex-1 border-t-2 border-dashed border-white/25" />
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-400 text-slate-950 shadow-[0_0_28px] shadow-amber-400/40">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-400 text-slate-950 dark:text-slate-50 shadow-[0_0_28px] shadow-amber-400/40">
                 <LockIcon width={22} height={22} />
               </span>
               <span className="mt-6 flex-1 border-t-2 border-dashed border-white/25" />
@@ -157,10 +157,10 @@ export default function EscrowScreen({
 
             <p className="mt-6 truncate text-5xl font-extrabold tabular-nums tracking-tight">{usdText(usd)}</p>
 
-            <ol className="mt-5 space-y-3 rounded-2xl bg-white/5 p-4 text-sm ring-1 ring-white/10">
+            <ol className="mt-5 space-y-3 rounded-2xl bg-white dark:bg-slate-900/5 p-4 text-sm ring-1 ring-white/10">
               {['You lock the money. The seller sees it is there.', 'The seller does the work or delivers.', 'You release it to them, or refund yourself.'].map((text, i) => (
                 <li key={text} className="flex gap-3 text-slate-200">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-bold">{i + 1}</span>
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white dark:bg-slate-900/10 text-[11px] font-bold">{i + 1}</span>
                   {text}
                 </li>
               ))}
@@ -193,24 +193,24 @@ export default function EscrowScreen({
 
       {escrows.length ? (
         <dl className="mb-5 grid grid-cols-2 gap-3 sm:gap-5">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
-            <dt className="text-xs text-slate-500">You have locked</dt>
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
+            <dt className="text-xs text-slate-500 dark:text-slate-400">You have locked</dt>
             <dd className="mt-1 text-xl font-extrabold tabular-nums">{usdText(sum('payer'))}</dd>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
-            <dt className="text-xs text-slate-500">Locked for you</dt>
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
+            <dt className="text-xs text-slate-500 dark:text-slate-400">Locked for you</dt>
             <dd className="mt-1 text-xl font-extrabold tabular-nums text-emerald-700">{usdText(sum('payee'))}</dd>
           </div>
         </dl>
       ) : null}
 
       {shown.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
+        <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-6 py-10 text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 text-white shadow-lg shadow-orange-500/30">
             <LockIcon width={26} height={26} />
           </span>
           <p className="mt-4 font-semibold">{escrows.length ? 'Nothing here' : 'No escrows yet'}</p>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {escrows.length ? 'Try another filter.' : 'Lock money for a seller above, or share your ID so a buyer can lock it for you.'}
           </p>
         </div>
@@ -235,9 +235,9 @@ function Party({ id, name, label }: { id: string; name?: string; label: string }
 }
 
 const STATUS: Record<Escrow['status'], { label: string; chip: string }> = {
-  funded: { label: 'Locked', chip: 'bg-amber-50 text-amber-800 ring-amber-200' },
-  released: { label: 'Released', chip: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
-  refunded: { label: 'Refunded', chip: 'bg-slate-100 text-slate-700 ring-slate-200' },
+  funded: { label: 'Locked', chip: 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 ring-amber-200' },
+  released: { label: 'Released', chip: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 ring-emerald-200' },
+  refunded: { label: 'Refunded', chip: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 ring-slate-200 dark:ring-slate-700' },
 }
 
 function EscrowCard({ escrow, busy, onAct }: { escrow: Escrow; busy: boolean; onAct: (id: string, action: Action) => Promise<void> }) {
@@ -247,25 +247,25 @@ function EscrowCard({ escrow, busy, onAct }: { escrow: Escrow; busy: boolean; on
   const end = escrow.status === 'refunded' ? 'Refunded' : 'Released'
 
   return (
-    <li className="flex flex-col rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+    <li className="flex flex-col rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6">
       <div className="flex items-center gap-3">
         <IdAvatar id={escrow.counterparty} />
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-slate-500">{payer ? 'You pay' : 'Pays you'}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{payer ? 'You pay' : 'Pays you'}</p>
           <p className="truncate font-mono text-sm font-semibold">{escrow.counterparty}</p>
         </div>
         <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${STATUS[escrow.status].chip}`}>{STATUS[escrow.status].label}</span>
       </div>
 
       <p className="mt-4 text-3xl font-extrabold tabular-nums tracking-tight">{usdText(escrow.amountUSD)}</p>
-      <p className="mt-1 break-words text-sm text-slate-600">{escrow.note || 'No description'}</p>
+      <p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">{escrow.note || 'No description'}</p>
 
       <div className="mb-5 mt-4 flex items-center gap-2 text-xs font-semibold">
         <span className="inline-flex items-center gap-1 text-emerald-700">
           <CheckIcon width={14} height={14} /> Locked {new Date(escrow.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
         </span>
-        <span className={`h-0.5 flex-1 rounded-full ${open ? 'bg-slate-200' : 'bg-emerald-400'}`} />
-        <span className={open ? 'text-slate-500' : 'inline-flex items-center gap-1 text-emerald-700'}>
+        <span className={`h-0.5 flex-1 rounded-full ${open ? 'bg-slate-200 dark:bg-slate-700' : 'bg-emerald-400'}`} />
+        <span className={open ? 'text-slate-500 dark:text-slate-400' : 'inline-flex items-center gap-1 text-emerald-700'}>
           {open ? null : <CheckIcon width={14} height={14} />}
           {open ? (payer ? 'Waiting for you' : 'Waiting for the payer') : end}
         </span>
@@ -273,13 +273,13 @@ function EscrowCard({ escrow, busy, onAct }: { escrow: Escrow; busy: boolean; on
 
       {open && payer ? (
         confirm ? (
-          <div className="mt-auto animate-[pop_.2s_ease-out] rounded-2xl bg-slate-50 p-3" role="group" aria-label="Confirm">
+          <div className="mt-auto animate-[pop_.2s_ease-out] rounded-2xl bg-slate-50 dark:bg-slate-950 p-3" role="group" aria-label="Confirm">
             <p className="px-1 text-sm font-medium">
               {confirm === 'release' ? `Send ${usdText(escrow.amountUSD)} to the seller?` : `Take back ${usdText(escrow.amountUSD)}?`}{' '}
-              <span className="text-slate-500">This cannot be undone.</span>
+              <span className="text-slate-500 dark:text-slate-400">This cannot be undone.</span>
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" disabled={busy} onClick={() => setConfirm(null)} className="rounded-xl bg-white py-2.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100">
+              <button type="button" disabled={busy} onClick={() => setConfirm(null)} className="rounded-xl bg-white dark:bg-slate-900 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 ring-1 ring-slate-200 dark:ring-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
                 Cancel
               </button>
               <button
@@ -294,7 +294,7 @@ function EscrowCard({ escrow, busy, onAct }: { escrow: Escrow; busy: boolean; on
           </div>
         ) : (
           <div className="mt-auto grid grid-cols-2 gap-2">
-            <button type="button" disabled={busy} onClick={() => setConfirm('refund')} className="rounded-xl bg-slate-100 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-200 disabled:opacity-60">
+            <button type="button" disabled={busy} onClick={() => setConfirm('refund')} className="rounded-xl bg-slate-100 dark:bg-slate-800 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:bg-slate-700 disabled:opacity-60">
               Refund me
             </button>
             <button type="button" disabled={busy} onClick={() => setConfirm('release')} className="rounded-xl bg-emerald-700 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
@@ -304,7 +304,7 @@ function EscrowCard({ escrow, busy, onAct }: { escrow: Escrow; busy: boolean; on
         )
       ) : null}
       {open && !payer ? (
-        <p className="mt-auto rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-100">
+        <p className="mt-auto rounded-xl bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-100">
           The payer can release this to you or refund it to themselves.
         </p>
       ) : null}

@@ -22,7 +22,7 @@ export function GlowButton({
   return (
     <button
       {...props}
-      className={`group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-400 px-5 py-4 text-base font-bold text-white shadow-xl shadow-blue-600/30 transition-all disabled:cursor-not-allowed disabled:from-slate-800 disabled:via-slate-800 disabled:to-slate-800 disabled:text-slate-400 disabled:shadow-none ${className}`}
+      className={`group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-400 px-5 py-4 text-base font-bold text-white shadow-xl shadow-blue-600/30 transition-all disabled:cursor-not-allowed disabled:from-slate-800 disabled:via-slate-800 disabled:to-slate-800 disabled:text-slate-400 dark:disabled:text-slate-500 disabled:shadow-none ${className}`}
     >
       <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-enabled:group-hover:translate-x-full" />
       {busy ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : null}
@@ -34,8 +34,8 @@ export function GlowButton({
 export function FieldLabel({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="mb-2 flex items-center justify-between gap-3">
-      <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">{children}</span>
-      {aside ? <span className="text-xs text-slate-500">{aside}</span> : null}
+      <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{children}</span>
+      {aside ? <span className="text-xs text-slate-500 dark:text-slate-400">{aside}</span> : null}
     </div>
   )
 }
@@ -48,7 +48,7 @@ export function Chip({ active, ...props }: ButtonHTMLAttributes<HTMLButtonElemen
       aria-pressed={active}
       {...props}
       className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all disabled:opacity-50 ${
-        active ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        active ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:bg-slate-700'
       }`}
     />
   )
@@ -99,8 +99,8 @@ export function IdInput({
 }) {
   return (
     <label
-      className={`flex min-w-0 items-center rounded-2xl bg-slate-50 ring-1 transition-all focus-within:bg-white focus-within:ring-2 ${
-        bad ? 'ring-rose-300 focus-within:ring-rose-400' : good ? 'ring-emerald-300 focus-within:ring-emerald-400' : 'ring-slate-200 focus-within:ring-blue-500'
+      className={`flex min-w-0 items-center rounded-2xl bg-slate-50 dark:bg-slate-950 ring-1 transition-all focus-within:bg-white dark:bg-slate-900 focus-within:ring-2 ${
+        bad ? 'ring-rose-300 focus-within:ring-rose-400' : good ? 'ring-emerald-300 focus-within:ring-emerald-400' : 'ring-slate-200 dark:ring-slate-700 focus-within:ring-blue-500'
       }`}
     >
       <input
@@ -112,7 +112,7 @@ export function IdInput({
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(cleanRecipient(e.target.value))}
-        className={`w-full min-w-0 bg-transparent px-4 font-mono font-semibold outline-none placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 disabled:text-slate-500 ${
+        className={`w-full min-w-0 bg-transparent px-4 font-mono font-semibold outline-none placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 dark:placeholder:text-slate-500 disabled:text-slate-500 dark:disabled:text-slate-400 ${
           compact ? 'py-2.5 text-sm' : 'py-4 text-lg'
         }`}
       />
@@ -139,11 +139,11 @@ export function AmountInput({
 }) {
   return (
     <label
-      className={`flex min-w-0 items-center gap-1 rounded-2xl bg-slate-50 ring-1 transition-all focus-within:bg-white focus-within:ring-2 ${
-        bad ? 'ring-rose-300 focus-within:ring-rose-400' : 'ring-slate-200 focus-within:ring-blue-500'
+      className={`flex min-w-0 items-center gap-1 rounded-2xl bg-slate-50 dark:bg-slate-950 ring-1 transition-all focus-within:bg-white dark:bg-slate-900 focus-within:ring-2 ${
+        bad ? 'ring-rose-300 focus-within:ring-rose-400' : 'ring-slate-200 dark:ring-slate-700 focus-within:ring-blue-500'
       } ${compact ? 'px-3 py-2.5' : 'px-4 py-3'}`}
     >
-      <span className={`font-bold text-slate-400 ${compact ? 'text-sm' : 'text-3xl'}`}>$</span>
+      <span className={`font-bold text-slate-400 dark:text-slate-500 ${compact ? 'text-sm' : 'text-3xl'}`}>$</span>
       <input
         aria-label={label}
         inputMode="decimal"
@@ -154,7 +154,7 @@ export function AmountInput({
           const v = cleanAmount(e.target.value)
           if (v !== null) onChange(v)
         }}
-        className={`w-full min-w-0 bg-transparent font-extrabold tabular-nums tracking-tight outline-none placeholder:text-slate-300 disabled:text-slate-500 ${
+        className={`w-full min-w-0 bg-transparent font-extrabold tabular-nums tracking-tight outline-none placeholder:text-slate-300 disabled:text-slate-500 dark:disabled:text-slate-400 ${
           compact ? 'text-sm' : 'text-4xl'
         }`}
       />
@@ -166,7 +166,7 @@ export function AmountInput({
 /** One line under an ID field saying who it belongs to. */
 export function RecipientLine({ recipient, self, hint }: { recipient: Recipient; self?: boolean; hint?: string }) {
   if (self) return <span className="text-rose-600">That is your own ID</span>
-  if (recipient.state === 'checking') return <span className="text-slate-500">Looking them up…</span>
+  if (recipient.state === 'checking') return <span className="text-slate-500 dark:text-slate-400">Looking them up…</span>
   if (recipient.state === 'missing') return <span className="text-rose-600">No Zitere user found. Check the ID or @username</span>
   if (recipient.state === 'found')
     return (
@@ -175,5 +175,5 @@ export function RecipientLine({ recipient, self, hint }: { recipient: Recipient;
         {recipient.username ? ` · @${recipient.username}` : ` · ${recipient.fiberId}`}
       </span>
     )
-  return <span className="text-slate-500">{hint}</span>
+  return <span className="text-slate-500 dark:text-slate-400">{hint}</span>
 }

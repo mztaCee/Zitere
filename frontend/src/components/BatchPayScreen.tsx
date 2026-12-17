@@ -122,11 +122,11 @@ export default function BatchPayScreen({
       <BackLink onClick={onBack} disabled={busy} />
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-5">
-        <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 lg:col-span-3">
+        <div className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-6 lg:col-span-3">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="font-bold">Who are you paying?</h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {rows.length} of {MAX_ROWS} rows
               </p>
             </div>
@@ -135,7 +135,7 @@ export default function BatchPayScreen({
               onClick={() => setPasting((v) => !v)}
               disabled={busy}
               aria-expanded={pasting}
-              className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/40 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
             >
               <CopyIcon width={14} height={14} /> Paste a list
             </button>
@@ -148,13 +148,13 @@ export default function BatchPayScreen({
                 rows={4}
                 aria-label="Paste a list of payments"
                 placeholder={'@username 10.00\nztr_xxxxxxxx 25.50'}
-                className="w-full resize-none rounded-2xl bg-slate-950 p-4 font-mono text-sm leading-relaxed text-emerald-300 outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500"
+                className="w-full resize-none rounded-2xl bg-slate-950 p-4 font-mono text-sm leading-relaxed text-emerald-300 outline-none placeholder:text-slate-500 dark:placeholder:text-slate-500 dark:text-slate-400 focus:ring-2 focus:ring-blue-500"
                 onPaste={(e) => {
                   e.preventDefault()
                   fillFrom(e.clipboardData.getData('text'))
                 }}
               />
-              <p className="mt-1.5 text-xs text-slate-500">One person per line: @username or ID, then the amount. This replaces the rows below.</p>
+              <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">One person per line: @username or ID, then the amount. This replaces the rows below.</p>
             </div>
           ) : null}
 
@@ -162,7 +162,7 @@ export default function BatchPayScreen({
             {list.map(({ row, to, usd, self, recipient, repeat }, i) => {
               const name = recipient.state === 'found' && !self ? recipient.name : undefined
               return (
-                <li key={row.id} className={`rounded-2xl p-3 ring-1 transition-colors ${row.sent ? 'bg-emerald-50/60 ring-emerald-200' : row.error ? 'bg-rose-50/50 ring-rose-200' : 'ring-slate-200'}`}>
+                <li key={row.id} className={`rounded-2xl p-3 ring-1 transition-colors ${row.sent ? 'bg-emerald-50 dark:bg-emerald-950/40/60 dark:bg-emerald-950/30 ring-emerald-200' : row.error ? 'bg-rose-50 dark:bg-rose-950/40/50 dark:bg-rose-950/30 ring-rose-200' : 'ring-slate-200 dark:ring-slate-700'}`}>
                   <div className="flex items-start gap-2.5">
                     {row.sent ? (
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
@@ -195,7 +195,7 @@ export default function BatchPayScreen({
                       aria-label={`Remove row ${i + 1}`}
                       disabled={busy || rows.length <= 1}
                       onClick={() => setRows((prev) => prev.filter((x) => x.id !== row.id))}
-                      className="mt-1 shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-rose-600 disabled:opacity-30"
+                      className="mt-1 shrink-0 rounded-lg p-1.5 text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-rose-600 disabled:opacity-30"
                     >
                       <CloseIcon width={16} height={16} />
                     </button>
@@ -224,7 +224,7 @@ export default function BatchPayScreen({
               type="button"
               onClick={() => setRows((r) => [...r, newRow()])}
               disabled={rows.length >= MAX_ROWS || busy}
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 py-3 text-sm font-semibold text-slate-700 hover:border-blue-400 hover:bg-blue-50/50 hover:text-blue-700 disabled:opacity-50"
+              className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 dark:border-slate-600 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40/50 hover:text-blue-700 disabled:opacity-50"
             >
               <PlusIcon width={18} height={18} /> Add person
             </button>
@@ -233,7 +233,7 @@ export default function BatchPayScreen({
                 type="button"
                 disabled={busy}
                 onClick={() => setRows((prev) => prev.map((r) => (!r.sent && r.to && !r.amount ? { ...r, amount: firstAmount! } : r)))}
-                className="flex-1 rounded-2xl bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-200"
+                className="flex-1 rounded-2xl bg-slate-100 dark:bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:bg-slate-700"
               >
                 Pay everyone ${firstAmount}
               </button>
@@ -242,11 +242,11 @@ export default function BatchPayScreen({
         </div>
 
         <GlowPanel className="lg:sticky lg:top-24 lg:col-span-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{finished ? 'All sent' : 'Total to send'}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">{finished ? 'All sent' : 'Total to send'}</p>
           <p className={`mt-3 truncate text-5xl font-extrabold tabular-nums tracking-tight ${over ? 'text-rose-300' : ''}`}>
             {usdText(finished ? sent.reduce((s, x) => s + x.usd, 0) : total)}
           </p>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-400 dark:text-slate-500">
             ≈ {ngnText((finished ? sent.reduce((s, x) => s + x.usd, 0) : total) * ngnPerUsd)}
             {rateIsDemo ? ' (fallback rate)' : ''}
           </p>
@@ -262,33 +262,33 @@ export default function BatchPayScreen({
                 {faces.length > 6 ? <span className="ml-4 text-sm font-semibold text-slate-300">+{faces.length - 6}</span> : null}
               </>
             ) : (
-              <p className="text-sm text-slate-400">Add a person and an amount to start.</p>
+              <p className="text-sm text-slate-400 dark:text-slate-500">Add a person and an amount to start.</p>
             )}
           </div>
 
-          <dl className="mt-5 space-y-2 rounded-2xl bg-white/5 p-4 text-sm ring-1 ring-white/10">
+          <dl className="mt-5 space-y-2 rounded-2xl bg-white dark:bg-slate-900/5 p-4 text-sm ring-1 ring-white/10">
             <div className="flex justify-between">
-              <dt className="text-slate-400">Ready to send</dt>
+              <dt className="text-slate-400 dark:text-slate-500">Ready to send</dt>
               <dd className="font-semibold">{pending.length}</dd>
             </div>
             {unfinished ? (
               <div className="flex justify-between">
-                <dt className="text-slate-400">Need fixing, will be skipped</dt>
+                <dt className="text-slate-400 dark:text-slate-500">Need fixing, will be skipped</dt>
                 <dd className="font-semibold text-amber-300">{unfinished}</dd>
               </div>
             ) : null}
             {sent.length ? (
               <div className="flex justify-between">
-                <dt className="text-slate-400">Already sent</dt>
+                <dt className="text-slate-400 dark:text-slate-500">Already sent</dt>
                 <dd className="font-semibold text-emerald-300">{sent.length}</dd>
               </div>
             ) : null}
             <div className="flex justify-between">
-              <dt className="text-slate-400">Fee</dt>
+              <dt className="text-slate-400 dark:text-slate-500">Fee</dt>
               <dd className="font-semibold text-emerald-300">$0.00</dd>
             </div>
             <div className="flex justify-between border-t border-dashed border-white/10 pt-2">
-              <dt className="text-slate-400">{over ? 'Short by' : 'Balance after'}</dt>
+              <dt className="text-slate-400 dark:text-slate-500">{over ? 'Short by' : 'Balance after'}</dt>
               <dd className={`font-bold tabular-nums ${over ? 'text-rose-300' : ''}`}>{usdText(Math.abs(after))}</dd>
             </div>
           </dl>
@@ -303,7 +303,7 @@ export default function BatchPayScreen({
               {busy ? 'Sending…' : over ? 'Not enough balance' : pending.length ? `Send ${pending.length} payment${pending.length === 1 ? '' : 's'}` : 'Send payments'}
             </GlowButton>
           )}
-          <p className="mt-3 text-center text-xs text-slate-400">Arrives instantly inside Zitere</p>
+          <p className="mt-3 text-center text-xs text-slate-400 dark:text-slate-500">Arrives instantly inside Zitere</p>
         </GlowPanel>
       </div>
     </form>

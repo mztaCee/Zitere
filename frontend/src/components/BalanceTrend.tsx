@@ -74,7 +74,7 @@ export default function BalanceTrend({
 
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between text-xs text-slate-400">
+      <div className="mb-2 flex items-center justify-between text-xs text-slate-400 dark:text-slate-500">
         <span>Balance trend</span>
         <span>{moves > 0 ? `${moves} move${moves === 1 ? '' : 's'}` : 'No moves yet'}</span>
       </div>
@@ -106,11 +106,11 @@ export default function BalanceTrend({
               style={{ left: `${(x(h.t) / W) * 100}%`, top: `${(y(h.bal) / H) * 100}%` }}
             />
             <div
-              className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-white px-2.5 py-1.5 text-xs text-slate-900 shadow-lg"
+              className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-50 shadow-lg"
               style={{ left: `clamp(48px, ${(x(h.t) / W) * 100}%, calc(100% - 48px))` }}
             >
               <p className="font-semibold tabular-nums">{hidden ? '******' : `$${h.bal.toFixed(2)}`}</p>
-              <p className="text-slate-500">
+              <p className="text-slate-500 dark:text-slate-400">
                 {new Date(h.t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>

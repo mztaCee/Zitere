@@ -20,7 +20,7 @@ export default function ProfileSetupScreen({ user, email, onDone, onSignOut, set
   return (
     <div>
       <h2 className="text-3xl font-extrabold tracking-tight">Make it yours</h2>
-      <p className="mt-2 text-sm text-slate-500">How people will see you on Zitere.</p>
+      <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">How people will see you on Zitere.</p>
 
       {/* Live preview */}
       <div className="relative mt-5 overflow-hidden rounded-2xl bg-slate-950 p-4 text-white">
@@ -41,9 +41,9 @@ export default function ProfileSetupScreen({ user, email, onDone, onSignOut, set
         <ProfileForm user={user} submitLabel="Continue to wallet" onSaved={onDone} setStatus={setStatus} onDraft={setDraft} />
       </div>
 
-      <p className="mt-4 text-center text-xs text-slate-400">
-        Signed in as <span className="font-medium text-slate-600">{email}</span> ·{' '}
-        <button type="button" onClick={onSignOut} className="font-semibold text-slate-600 underline-offset-2 hover:underline">
+      <p className="mt-4 text-center text-xs text-slate-400 dark:text-slate-500">
+        Signed in as <span className="font-medium text-slate-600 dark:text-slate-300">{email}</span> ·{' '}
+        <button type="button" onClick={onSignOut} className="font-semibold text-slate-600 dark:text-slate-300 underline-offset-2 hover:underline">
           Not you?
         </button>
       </p>

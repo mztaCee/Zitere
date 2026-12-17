@@ -65,14 +65,14 @@ function ToastCard({ t, tone, title, detail }: Readonly<{ t: Toast; tone: Tone; 
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">{title}</p>
-        {detail ? <p className="truncate text-xs text-slate-400">{detail}</p> : null}
+        {detail ? <p className="truncate text-xs text-slate-400 dark:text-slate-500">{detail}</p> : null}
       </div>
       {tone !== 'loading' ? (
         <button
           type="button"
           onClick={() => toast.dismiss(t.id)}
           aria-label="Dismiss"
-          className="rounded-lg p-1 text-slate-500 hover:bg-white/10 hover:text-white"
+          className="rounded-lg p-1 text-slate-500 dark:text-slate-400 hover:bg-white/10 hover:text-white"
         >
           <svg viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path d="M6 6l12 12M18 6 6 18" />

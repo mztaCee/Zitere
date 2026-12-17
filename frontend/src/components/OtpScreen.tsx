@@ -85,11 +85,11 @@ export default function OtpScreen({
         </svg>
       </span>
       <h2 className="mt-5 text-3xl font-extrabold tracking-tight">Check your email</h2>
-      <p className="mt-2 text-sm leading-relaxed text-slate-500">
+      <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
         Enter the {session.codeLength}-digit code we sent to
       </p>
-      <div className="mt-2 flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100">
-        <span className="min-w-0 truncate text-sm font-semibold text-slate-800">{session.email}</span>
+      <div className="mt-2 flex items-center justify-between gap-3 rounded-2xl bg-slate-50 dark:bg-slate-950 px-4 py-3 ring-1 ring-slate-100 dark:ring-slate-800">
+        <span className="min-w-0 truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{session.email}</span>
         <button
           type="button"
           onClick={onChangeEmail}
@@ -115,7 +115,7 @@ export default function OtpScreen({
       <button
         type="submit"
         disabled={busy || otp.length !== session.codeLength}
-        className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 px-5 py-4 text-base font-bold text-white shadow-lg shadow-slate-900/20 transition-all hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none"
+        className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 px-5 py-4 text-base font-bold text-white shadow-lg shadow-slate-900/20 transition-all hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-200 dark:disabled:bg-slate-700 disabled:text-slate-400 dark:disabled:text-slate-500 disabled:shadow-none"
       >
         {busy ? (
           <>
@@ -127,13 +127,13 @@ export default function OtpScreen({
         )}
       </button>
 
-      <p className="mt-5 text-center text-sm text-slate-500">
+      <p className="mt-5 text-center text-sm text-slate-500 dark:text-slate-400">
         Didn't get it? Check spam, or{' '}
         <button
           type="button"
           onClick={resend}
           disabled={busy || secondsLeft > 0}
-          className="font-semibold text-blue-600 hover:text-blue-700 disabled:font-medium disabled:text-slate-400"
+          className="font-semibold text-blue-600 hover:text-blue-700 disabled:font-medium disabled:text-slate-400 dark:disabled:text-slate-500"
         >
           {secondsLeft > 0 ? `resend in ${secondsLeft}s` : 'resend the code'}
         </button>

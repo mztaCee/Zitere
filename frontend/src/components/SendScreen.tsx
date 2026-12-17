@@ -107,7 +107,7 @@ export default function SendScreen({
   if (receipt) {
     const { tx, balanceUSD: nextBalance } = receipt
     return (
-      <div className="mx-auto max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8">
+      <div className="mx-auto max-w-md rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-xl shadow-slate-200/50 sm:p-8">
         <Receipt
           title={tx.onFiber ? 'Sent over Fiber' : 'Sent'}
           amountUSD={tx.amountUSD}
@@ -134,9 +134,9 @@ export default function SendScreen({
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
         {/* Builder */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 lg:col-span-3">
+        <div className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-7 lg:col-span-3">
           {/* Mode switch */}
-          <div className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 dark:bg-slate-800 p-1">
             {(
               [
                 ['id', 'Zitere ID', <SendIcon key="i" width={16} height={16} />],
@@ -148,7 +148,7 @@ export default function SendScreen({
                 type="button"
                 onClick={() => setMode(m)}
                 className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition-all ${
-                  mode === m ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                  mode === m ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:text-slate-100'
                 }`}
               >
                 {icon}
@@ -161,18 +161,18 @@ export default function SendScreen({
             <>
               {/* Recipient */}
               <div className="mt-6 flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Send to</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Send to</span>
                 <button type="button" onClick={() => void paste()} className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
                   <CopyIcon width={14} height={14} /> Paste
                 </button>
               </div>
               <label
-                className={`mt-2 flex items-center rounded-2xl bg-slate-50 ring-1 transition-all focus-within:bg-white focus-within:ring-2 ${
+                className={`mt-2 flex items-center rounded-2xl bg-slate-50 dark:bg-slate-950 ring-1 transition-all focus-within:bg-white dark:bg-slate-900 focus-within:ring-2 ${
                   lookup.state === 'missing' || isSelf
                     ? 'ring-rose-300 focus-within:ring-rose-400'
                     : idReady
                       ? 'ring-emerald-300 focus-within:ring-emerald-400'
-                      : 'ring-slate-200 focus-within:ring-blue-500'
+                      : 'ring-slate-200 dark:ring-slate-700 focus-within:ring-blue-500'
                 }`}
               >
                 <input
@@ -188,7 +188,7 @@ export default function SendScreen({
                 />
                 <span className="mr-4 shrink-0 text-xs font-semibold">
                   {lookup.state === 'checking' ? (
-                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" />
+                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-slate-300 dark:border-slate-600 border-t-blue-600" />
                   ) : idReady ? (
                     <span className="inline-block max-w-40 truncate align-middle text-emerald-600">{found ? `${found.name || 'Found'} ✓` : ''}</span>
                   ) : lookup.state === 'missing' ? (
@@ -196,7 +196,7 @@ export default function SendScreen({
                   ) : null}
                 </span>
               </label>
-              <p className="mt-2 min-h-4 text-xs text-slate-500">
+              <p className="mt-2 min-h-4 text-xs text-slate-500 dark:text-slate-400">
                 {isSelf
                   ? 'That is your own ID.'
                   : lookup.state === 'missing'
@@ -214,7 +214,7 @@ export default function SendScreen({
                       type="button"
                       onClick={() => setIdInput(r)}
                       className={`inline-flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3 text-xs font-semibold ring-1 transition-all ${
-                        recipient === r ? 'bg-slate-950 text-white ring-slate-950' : 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50'
+                        recipient === r ? 'bg-slate-950 text-white ring-slate-950' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 ring-slate-200 dark:ring-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 dark:bg-slate-950'
                       }`}
                     >
                       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 text-[10px] font-black uppercase text-white">
@@ -228,14 +228,14 @@ export default function SendScreen({
 
               {/* Amount */}
               <div className="mt-6 flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Amount</span>
-                <span className="text-xs text-slate-500">
-                  Available <span className="font-semibold text-slate-800">${balanceUSD.toFixed(2)}</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Amount</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  Available <span className="font-semibold text-slate-800 dark:text-slate-100">${balanceUSD.toFixed(2)}</span>
                 </span>
               </div>
               <label
-                className={`mt-2 flex items-baseline gap-1 rounded-2xl bg-slate-50 px-4 py-3 ring-1 focus-within:bg-white focus-within:ring-2 ${
-                  usd > balanceUSD ? 'ring-rose-300 focus-within:ring-rose-400' : 'ring-slate-200 focus-within:ring-blue-500'
+                className={`mt-2 flex items-baseline gap-1 rounded-2xl bg-slate-50 dark:bg-slate-950 px-4 py-3 ring-1 focus-within:bg-white dark:bg-slate-900 focus-within:ring-2 ${
+                  usd > balanceUSD ? 'ring-rose-300 focus-within:ring-rose-400' : 'ring-slate-200 dark:ring-slate-700 focus-within:ring-blue-500'
                 }`}
               >
                 <span className="text-3xl font-bold text-slate-300">$</span>
@@ -252,12 +252,12 @@ export default function SendScreen({
                 <button
                   type="button"
                   onClick={() => setAmount(balanceUSD.toFixed(2))}
-                  className="self-center rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700 hover:bg-blue-100"
+                  className="self-center rounded-lg bg-blue-50 dark:bg-blue-950/40 px-2.5 py-1 text-xs font-bold text-blue-700 hover:bg-blue-100"
                 >
                   MAX
                 </button>
               </label>
-              <p className={`mt-2 text-xs ${usd > balanceUSD ? 'font-semibold text-rose-600' : 'text-slate-500'}`}>
+              <p className={`mt-2 text-xs ${usd > balanceUSD ? 'font-semibold text-rose-600' : 'text-slate-500 dark:text-slate-400'}`}>
                 {usd > balanceUSD
                   ? 'More than your balance'
                   : usd > 0
@@ -271,7 +271,7 @@ export default function SendScreen({
                     type="button"
                     onClick={() => setAmount(n.toFixed(2))}
                     className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-all ${
-                      usd === n ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      usd === n ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:bg-slate-700'
                     }`}
                   >
                     ${n}
@@ -282,7 +282,7 @@ export default function SendScreen({
           ) : (
             <>
               <div className="mt-6 flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Fiber invoice</span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Fiber invoice</span>
                 <button type="button" onClick={() => void paste()} className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
                   <CopyIcon width={14} height={14} /> Paste
                 </button>
@@ -293,9 +293,9 @@ export default function SendScreen({
                 placeholder="fibt1…"
                 value={invoice}
                 onChange={(e) => setInvoice(e.target.value)}
-                className="mt-2 h-40 w-full resize-none rounded-2xl bg-slate-950 p-4 font-mono text-xs leading-relaxed text-emerald-300 outline-none ring-1 ring-slate-800 placeholder:text-slate-600 focus:ring-2 focus:ring-blue-500"
+                className="mt-2 h-40 w-full resize-none rounded-2xl bg-slate-950 p-4 font-mono text-xs leading-relaxed text-emerald-300 outline-none ring-1 ring-slate-800 placeholder:text-slate-600 dark:text-slate-300 focus:ring-2 focus:ring-blue-500"
               />
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                 Any Fiber Network invoice. The amount is set by the invoice. Paid from Zitere's node, refunded if the payment fails.
               </p>
             </>
@@ -309,7 +309,7 @@ export default function SendScreen({
             <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-emerald-500/25 blur-3xl" />
 
             <div className="relative">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Transfer preview</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Transfer preview</p>
 
               {/* From → To */}
               <div className="mt-5 flex items-center gap-2">
@@ -337,22 +337,22 @@ export default function SendScreen({
                 {mode === 'id' ? `$${usd.toFixed(2)}` : <span className="text-3xl text-slate-300">Invoice amount</span>}
               </p>
 
-              <dl className="mt-5 space-y-2 rounded-2xl bg-white/5 p-4 text-sm ring-1 ring-white/10">
+              <dl className="mt-5 space-y-2 rounded-2xl bg-white dark:bg-slate-900/5 p-4 text-sm ring-1 ring-white/10">
                 <div className="flex justify-between">
-                  <dt className="text-slate-400">Fee</dt>
+                  <dt className="text-slate-400 dark:text-slate-500">Fee</dt>
                   <dd className="font-semibold text-emerald-300">$0.00</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-400">Arrives</dt>
+                  <dt className="text-slate-400 dark:text-slate-500">Arrives</dt>
                   <dd className="font-semibold">{mode === 'id' ? 'Instantly' : '~2 seconds'}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-slate-400">Route</dt>
+                  <dt className="text-slate-400 dark:text-slate-500">Route</dt>
                   <dd className="font-semibold">{mode === 'id' ? 'Inside Zitere' : 'Fiber Network'}</dd>
                 </div>
                 {mode === 'id' ? (
                   <div className="flex justify-between border-t border-dashed border-white/10 pt-2">
-                    <dt className="text-slate-400">Balance after</dt>
+                    <dt className="text-slate-400 dark:text-slate-500">Balance after</dt>
                     <dd className={`font-bold tabular-nums ${after < 0 ? 'text-rose-400' : ''}`}>${after.toFixed(2)}</dd>
                   </div>
                 ) : null}
@@ -361,7 +361,7 @@ export default function SendScreen({
               <button
                 type="submit"
                 disabled={!canSend}
-                className="group relative mt-5 flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-400 px-5 py-4 text-base font-bold text-white shadow-xl shadow-blue-600/30 transition-all disabled:cursor-not-allowed disabled:from-slate-800 disabled:via-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:shadow-none"
+                className="group relative mt-5 flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-400 px-5 py-4 text-base font-bold text-white shadow-xl shadow-blue-600/30 transition-all disabled:cursor-not-allowed disabled:from-slate-800 disabled:via-slate-800 disabled:to-slate-800 disabled:text-slate-500 dark:disabled:text-slate-400 disabled:shadow-none"
               >
                 <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-enabled:group-hover:translate-x-full" />
                 {busy ? (
