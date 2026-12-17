@@ -39,19 +39,19 @@ export default function EmailScreen({ onSent, setStatus }: EmailScreenProps) {
   return (
     <form onSubmit={submit}>
       <h2 className="text-3xl font-extrabold tracking-tight">Get started</h2>
-      <p className="mt-2 text-sm text-slate-500">Sign in or create your wallet with your email.</p>
+      <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Sign in or create your wallet with your email.</p>
       {invite ? (
-        <p className="mt-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <p className="mt-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-sm text-emerald-800">
           You were invited. Code <span className="font-mono font-semibold">{invite}</span> will be applied if you
           create a new account.
         </p>
       ) : null}
 
-      <label className="mt-7 block text-xs font-semibold text-slate-600" htmlFor="zitere-email">
+      <label className="mt-7 block text-xs font-semibold text-slate-600 dark:text-slate-300" htmlFor="zitere-email">
         Email address
       </label>
       <div className="relative mt-1.5">
-        <svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+        <svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">
           <rect x="3" y="5" width="18" height="14" rx="2.5" />
           <path d="m4 7 8 6 8-6" />
         </svg>
@@ -65,14 +65,14 @@ export default function EmailScreen({ onSent, setStatus }: EmailScreenProps) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           autoFocus
-          className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-4 pl-12 pr-4 text-base outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
+          className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 py-4 pl-12 pr-4 text-base outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-4 focus:ring-blue-500/10"
         />
       </div>
 
       <button
         type="submit"
         disabled={busy || !valid}
-        className="group mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 px-5 py-4 text-base font-bold text-white shadow-lg shadow-slate-900/20 transition-all hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none"
+        className="group mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 px-5 py-4 text-base font-bold text-white shadow-lg shadow-slate-900/20 transition-all hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-200 dark:disabled:bg-slate-700 disabled:text-slate-400 dark:disabled:text-slate-500 disabled:shadow-none"
       >
         {busy ? (
           <>
