@@ -7,7 +7,7 @@ export function BackLink({ onClick, disabled }: { onClick: () => void; disabled?
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="mb-4 inline-flex items-center gap-1.5 rounded-full px-1 text-sm font-semibold text-slate-500 hover:text-slate-900 disabled:opacity-50"
+      className="mb-4 inline-flex items-center gap-1.5 rounded-full px-1 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-50 disabled:opacity-50"
     >
       <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M15 6l-6 6 6 6" />
@@ -35,7 +35,7 @@ export function Steps({
             {i < steps.length - 1 ? (
               <span
                 className={`absolute left-[19px] top-10 h-[calc(100%-2.5rem)] w-0.5 rounded-full transition-colors duration-500 ${
-                  done ? 'bg-emerald-400' : 'bg-slate-100'
+                  done ? 'bg-emerald-400' : 'bg-slate-100 dark:bg-slate-800'
                 }`}
               />
             ) : null}
@@ -45,7 +45,7 @@ export function Steps({
                   ? 'bg-emerald-500 text-white'
                   : now
                     ? 'bg-gradient-to-br from-blue-500 to-emerald-500 text-white shadow-lg shadow-blue-500/30'
-                    : 'bg-slate-100 text-slate-500'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
               }`}
             >
               {now ? <span className="absolute inset-0 animate-ping rounded-xl bg-blue-400/40" /> : null}
@@ -58,8 +58,8 @@ export function Steps({
               )}
             </span>
             <div className="pt-0.5">
-              <p className={`text-sm font-semibold ${now ? 'text-blue-700' : 'text-slate-900'}`}>{s.title}</p>
-              <p className="text-xs text-slate-500">{s.detail}</p>
+              <p className={`text-sm font-semibold ${now ? 'text-blue-700' : 'text-slate-900 dark:text-slate-50'}`}>{s.title}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{s.detail}</p>
             </div>
           </li>
         )
