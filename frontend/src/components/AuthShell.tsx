@@ -11,7 +11,7 @@ function Progress({ step }: { step: number }) {
         <span
           key={label}
           className={`h-1 flex-1 rounded-full transition-colors duration-500 ${
-            i < step ? 'bg-emerald-500' : i === step ? 'bg-slate-900' : 'bg-slate-200'
+            i < step ? 'bg-emerald-500' : i === step ? 'bg-slate-900' : 'bg-slate-200 dark:bg-slate-700'
           }`}
         />
       ))}
@@ -29,7 +29,7 @@ export default function AuthShell({ step, children }: { step: number; children: 
         <div className="pointer-events-none absolute -bottom-40 right-0 h-[34rem] w-[34rem] rounded-full bg-blue-600/25 blur-[120px]" />
 
         <div className="relative flex items-center gap-2.5">
-          <img src={`${BASE}favicon.svg`} alt="" className="h-8 w-8 rounded-lg bg-white p-0.5" />
+          <img src={`${BASE}favicon.svg`} alt="" className="h-8 w-8 rounded-lg bg-white dark:bg-slate-900 p-0.5" />
           <span className="text-lg font-bold tracking-tight">Zitere</span>
         </div>
 
@@ -39,7 +39,7 @@ export default function AuthShell({ step, children }: { step: number; children: 
             <br />
             <span className="bg-gradient-to-r from-emerald-300 to-blue-400 bg-clip-text text-transparent">Dollars out.</span>
           </h1>
-          <p className="mt-5 max-w-md text-base text-slate-400 sm:text-lg">
+          <p className="mt-5 max-w-md text-base text-slate-400 dark:text-slate-500 sm:text-lg">
             Hold dollars and send them anywhere in seconds, on Fiber Network.
           </p>
         </div>
@@ -47,7 +47,7 @@ export default function AuthShell({ step, children }: { step: number; children: 
       </section>
 
       {/* Sign-in */}
-      <section className="relative -mt-6 flex-1 rounded-t-[2rem] bg-white px-6 pb-12 pt-8 text-slate-900 sm:px-10 lg:mt-0 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:rounded-none lg:px-14 xl:px-20">
+      <section className="relative -mt-6 flex-1 rounded-t-[2rem] bg-white dark:bg-slate-900 px-6 pb-12 pt-8 text-slate-900 dark:text-slate-50 sm:px-10 lg:mt-0 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:rounded-none lg:px-14 xl:px-20">
         <div className="mx-auto w-full max-w-sm">
           <Progress step={step} />
           <div key={step} className="mt-10 animate-[pop_.25s_ease-out]">
