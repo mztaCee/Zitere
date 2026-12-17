@@ -4,6 +4,7 @@ import { firstNameOf, initialsOf } from '../profile'
 import type { Route } from '../routes'
 import NavLink from './NavLink'
 import ProfileMenu from './ProfileMenu'
+import ThemeToggle from './ThemeToggle'
 import type { User } from '../types'
 import {
   BankIcon,
@@ -195,6 +196,7 @@ export default function DashboardLayout({
               $1 = ₦{ngnPerUsd.toLocaleString('en-NG')}
               {rateIsDemo ? <span className="text-slate-400 dark:text-slate-500">(fallback)</span> : <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" title="Live rate" />}
             </span>
+            <ThemeToggle />
             <ProfileMenu user={user} email={email} fiberId={fiberId} onNavigate={onNavigate} onSignOut={onSignOut} />
           </div>
         </header>
