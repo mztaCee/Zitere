@@ -39,14 +39,14 @@ function Card({
 }) {
   if (tone === 'auth') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-200 p-4 font-sans [background-image:radial-gradient(900px_420px_at_50%_-8%,#94a3b8_0%,#e2e8f0_42%,#f8fafc_100%)] sm:p-6">
-        <div className="w-full max-w-sm overflow-hidden rounded-[28px] bg-white shadow-[0_24px_70px_rgba(15,23,42,0.22)]">
+      <div className="flex min-h-screen items-center justify-center bg-slate-200 dark:bg-slate-700 p-4 font-sans [background-image:radial-gradient(900px_420px_at_50%_-8%,#94a3b8_0%,#e2e8f0_42%,#f8fafc_100%)] sm:p-6">
+        <div className="w-full max-w-sm overflow-hidden rounded-[28px] bg-white dark:bg-slate-900 shadow-[0_24px_70px_rgba(15,23,42,0.22)]">
           <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-6 pb-7 pt-6 text-white">
             <div className="flex items-center gap-3">
-              <img src={`${BASE}favicon.svg`} alt="" className="h-11 w-11 rounded-2xl bg-white p-1" />
+              <img src={`${BASE}favicon.svg`} alt="" className="h-11 w-11 rounded-2xl bg-white dark:bg-slate-900 p-1" />
               <div>
                 <p className="text-lg font-semibold leading-tight tracking-tight">Zitere</p>
-                <p className="text-xs text-slate-400">Dollar wallet for Nigeria</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500">Dollar wallet for Nigeria</p>
               </div>
             </div>
             <p className="mt-6 text-[28px] font-semibold leading-none tracking-tight">Hold dollars.</p>
@@ -59,15 +59,15 @@ function Card({
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4 font-sans sm:p-5">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 font-sans sm:p-5">
       <div
-        className={`w-full max-w-sm rounded-3xl bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)] ${
+        className={`w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 shadow-[0_8px_30px_rgba(15,23,42,0.06)] ${
           compact ? 'px-5 py-6' : 'p-8'
         }`}
       >
         <div className={`flex items-center gap-2 ${compact ? 'mb-4' : 'mb-2'}`}>
           <img src={`${BASE}favicon.svg`} alt="" className="h-8 w-8" />
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Zitere</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Zitere</h1>
         </div>
         {children}
       </div>
@@ -236,15 +236,15 @@ export default function App() {
   if (screen === 'loading')
     return (
       <Card>
-        <p className="text-slate-500">Loading...</p>
+        <p className="text-slate-500 dark:text-slate-400">Loading...</p>
       </Card>
     )
 
   if (screen === 'offline')
     return (
       <Card>
-        <p className="font-semibold text-slate-900">Could not reach Zitere</p>
-        <p className="mt-1 text-sm text-slate-500">You are still signed in. Check your connection and try again.</p>
+        <p className="font-semibold text-slate-900 dark:text-slate-50">Could not reach Zitere</p>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">You are still signed in. Check your connection and try again.</p>
         <button
           type="button"
           onClick={() => {
@@ -333,7 +333,7 @@ export default function App() {
         />
       )}
       {screen === 'transactions' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6">
           <TxList history={history} />
         </div>
       )}

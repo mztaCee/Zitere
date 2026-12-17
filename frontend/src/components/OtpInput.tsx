@@ -109,8 +109,8 @@ export default function OtpInput({
           onChange={(e) => handleInput(i, e.target.value.replace(d, '') || e.target.value)}
           onKeyDown={(e) => handleKeyDown(i, e)}
           onPaste={handlePaste}
-          className={`h-14 w-12 rounded-xl border bg-slate-50 text-center text-2xl font-semibold tabular-nums text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 disabled:opacity-60 ${
-            d ? 'border-slate-300' : 'border-slate-200'
+          className={`h-14 w-12 rounded-xl border bg-slate-50 dark:bg-slate-950 text-center text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50 outline-none transition focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-100 disabled:opacity-60 ${
+            d ? 'border-slate-300 dark:border-slate-600' : 'border-slate-200 dark:border-slate-700'
           }`}
         />
       ))}

@@ -57,38 +57,38 @@ export default function Receipt({
         </span>
       </div>
 
-      <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-slate-400">{title}</p>
-      <p className={`mt-1 text-5xl font-extrabold tabular-nums tracking-tight ${incoming ? 'text-emerald-600' : 'text-slate-900'}`}>
+      <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">{title}</p>
+      <p className={`mt-1 text-5xl font-extrabold tabular-nums tracking-tight ${incoming ? 'text-emerald-600' : 'text-slate-900 dark:text-slate-50'}`}>
         {incoming ? '+' : '-'}${amountUSD.toFixed(2)}
       </p>
       {amountNGN != null && (
-        <p className="mt-1 text-sm text-slate-500">≈ ₦{Math.round(amountNGN).toLocaleString('en-NG')}</p>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">≈ ₦{Math.round(amountNGN).toLocaleString('en-NG')}</p>
       )}
 
-      <div className="relative mt-6 rounded-2xl bg-slate-50 p-4 text-left text-sm ring-1 ring-slate-100">
-        <span className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-slate-50 ring-1 ring-slate-100 [clip-path:polygon(0_0,100%_0,0_100%)]" />
+      <div className="relative mt-6 rounded-2xl bg-slate-50 dark:bg-slate-950 p-4 text-left text-sm ring-1 ring-slate-100 dark:ring-slate-800">
+        <span className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 bg-slate-50 dark:bg-slate-950 ring-1 ring-slate-100 dark:ring-slate-800 [clip-path:polygon(0_0,100%_0,0_100%)]" />
         {rateLine && (
           <div className="flex justify-between gap-2 py-1.5">
-            <span className="text-slate-500">Rate</span>
-            <span className="font-semibold text-slate-800">{rateLine}</span>
+            <span className="text-slate-500 dark:text-slate-400">Rate</span>
+            <span className="font-semibold text-slate-800 dark:text-slate-100">{rateLine}</span>
           </div>
         )}
         <div className="flex justify-between gap-2 py-1.5">
-          <span className="text-slate-500">Fee</span>
+          <span className="text-slate-500 dark:text-slate-400">Fee</span>
           <span className="font-semibold text-emerald-600">{feeLine}</span>
         </div>
         {rows.map((row) => (
           <div key={row.label} className="flex justify-between gap-2 py-1.5">
-            <span className="shrink-0 text-slate-500">{row.label}</span>
-            <span className="truncate text-right font-semibold text-slate-800" title={row.value}>
+            <span className="shrink-0 text-slate-500 dark:text-slate-400">{row.label}</span>
+            <span className="truncate text-right font-semibold text-slate-800 dark:text-slate-100" title={row.value}>
               {row.value}
             </span>
           </div>
         ))}
         {paymentHash && (
-          <div className="mt-1 border-t border-dashed border-slate-200 pt-2">
-            <p className="text-xs text-slate-500">Fiber payment hash</p>
-            <p className="mt-0.5 break-all font-mono text-[10px] text-slate-600">{paymentHash}</p>
+          <div className="mt-1 border-t border-dashed border-slate-200 dark:border-slate-700 pt-2">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Fiber payment hash</p>
+            <p className="mt-0.5 break-all font-mono text-[10px] text-slate-600 dark:text-slate-300">{paymentHash}</p>
           </div>
         )}
       </div>

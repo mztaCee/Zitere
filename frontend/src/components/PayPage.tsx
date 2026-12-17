@@ -54,27 +54,27 @@ export default function PayPage({ fiberId }: PayPageProps) {
 
   return (
     <div>
-      <p className="text-sm text-slate-500">{asked ? 'Payment request' : 'Pay a Zitere user'}</p>
+      <p className="text-sm text-slate-500 dark:text-slate-400">{asked ? 'Payment request' : 'Pay a Zitere user'}</p>
       {owner.fullName ? (
         <div className="my-2">
-          <p className="text-xl font-semibold text-slate-900">{owner.fullName}</p>
-          <p className="font-mono text-sm text-slate-500">
+          <p className="text-xl font-semibold text-slate-900 dark:text-slate-50">{owner.fullName}</p>
+          <p className="font-mono text-sm text-slate-500 dark:text-slate-400">
             {owner.username ? `@${owner.username} · ` : ''}
             {fiberId}
           </p>
         </div>
       ) : (
-        <p className="my-2 font-mono text-xl font-semibold text-slate-900">{fiberId}</p>
+        <p className="my-2 font-mono text-xl font-semibold text-slate-900 dark:text-slate-50">{fiberId}</p>
       )}
       {asked && !invoice && (
         <div className="mb-3 rounded-2xl bg-slate-900 px-4 py-3 text-white">
-          <p className="text-xs text-slate-400">Requested</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500">Requested</p>
           <p className="text-2xl font-semibold tabular-nums">${asked}</p>
           {note ? <p className="mt-1 text-sm text-slate-300">{note}</p> : null}
         </div>
       )}
       {asset && (
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-slate-600 dark:text-slate-300">
           Paid over Fiber Network ({asset.network}, settles as {asset.name}). The money lands in their Zitere dollar
           balance.
         </p>

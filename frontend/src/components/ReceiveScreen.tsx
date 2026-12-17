@@ -24,7 +24,7 @@ function FlipButton({ onClick, label }: { onClick: () => void; label: string }) 
         e.stopPropagation()
         onClick()
       }}
-      className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white ring-1 ring-white/20 hover:bg-white/20"
+      className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-slate-900/10 px-2.5 py-1 text-[11px] font-semibold text-white ring-1 ring-white/20 hover:bg-white/20"
     >
       <svg viewBox="0 0 24 24" width={13} height={13} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5" />
@@ -97,12 +97,12 @@ export default function ReceiveScreen({ fiberId, incoming = null, ngnPerUsd, rat
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Builder */}
-        <form onSubmit={submit} className="order-2 rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 lg:order-1">
+        <form onSubmit={submit} className="order-2 rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-7 lg:order-1">
           <h2 className="text-lg font-bold">Build your request</h2>
-          <p className="mt-1 text-sm text-slate-500">Anyone who opens the link pays you on Fiber. No Zitere account needed.</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Anyone who opens the link pays you on Fiber. No Zitere account needed.</p>
 
-          <label className="mt-5 block rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Amount</span>
+          <label className="mt-5 block rounded-2xl bg-slate-50 dark:bg-slate-950 p-4 ring-1 ring-slate-200 dark:ring-slate-700 focus-within:bg-white dark:bg-slate-900 focus-within:ring-2 focus-within:ring-blue-500">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Amount</span>
             <span className="mt-1 flex items-baseline gap-1">
               <span className="text-3xl font-bold text-slate-300">$</span>
               <input
@@ -117,7 +117,7 @@ export default function ReceiveScreen({ fiberId, incoming = null, ngnPerUsd, rat
                 className="w-full min-w-0 bg-transparent text-4xl font-extrabold tabular-nums tracking-tight outline-none placeholder:text-slate-300"
               />
             </span>
-            <span className="mt-1 block text-xs text-slate-500">
+            <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
               {ngn !== null ? `≈ ₦${ngn.toLocaleString('en-NG')} at the ${rateIsDemo ? 'fallback' : 'live'} rate` : 'Leave empty to let them choose'}
             </span>
           </label>
@@ -131,7 +131,7 @@ export default function ReceiveScreen({ fiberId, incoming = null, ngnPerUsd, rat
                   type="button"
                   onClick={() => setAmount(n.toFixed(2))}
                   className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-all ${
-                    on ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    on ? 'bg-slate-950 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:bg-slate-700'
                   }`}
                 >
                   ${n}
@@ -141,14 +141,14 @@ export default function ReceiveScreen({ fiberId, incoming = null, ngnPerUsd, rat
           </div>
 
           <label className="mt-4 block">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">What's it for?</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">What's it for?</span>
             <input
               type="text"
               placeholder="e.g. Jollof rice x2"
               maxLength={NOTE_MAX}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="mt-1.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-3 text-sm outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
           </label>
 
@@ -206,7 +206,7 @@ export default function ReceiveScreen({ fiberId, incoming = null, ngnPerUsd, rat
 
             <div className="relative">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold ring-1 ring-white/20">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-slate-900/15 px-2.5 py-1 text-[11px] font-semibold ring-1 ring-white/20">
                   <LinkIcon width={13} height={13} />
                   Payment request
                 </span>
@@ -214,7 +214,7 @@ export default function ReceiveScreen({ fiberId, incoming = null, ngnPerUsd, rat
               </div>
 
               <div className="mt-5 flex items-center gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-sm font-black uppercase ring-1 ring-white/25">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white dark:bg-slate-900/15 text-sm font-black uppercase ring-1 ring-white/25">
                   {fiberId.replace(/^ztr_/, '').slice(0, 2) || 'Z'}
                 </span>
                 <div className="min-w-0">
@@ -230,13 +230,13 @@ export default function ReceiveScreen({ fiberId, incoming = null, ngnPerUsd, rat
 
               {/* Ticket tear line */}
               <div className="relative -mx-5 my-5 sm:-mx-7">
-                <span className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-slate-50" />
-                <span className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-slate-50" />
+                <span className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-slate-50 dark:bg-slate-950" />
+                <span className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-slate-50 dark:bg-slate-950" />
                 <div className="mx-5 border-t-2 border-dashed border-white/20 sm:mx-7" />
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="shrink-0 rounded-2xl bg-white p-2.5 shadow-xl">
+                <div className="shrink-0 rounded-2xl bg-white dark:bg-slate-900 p-2.5 shadow-xl">
                   <QRCodeSVG value={requestUrl} size={112} level="M" bgColor="#ffffff" fgColor="#0b1220" />
                 </div>
                 <div className="min-w-0">
@@ -248,7 +248,7 @@ export default function ReceiveScreen({ fiberId, incoming = null, ngnPerUsd, rat
                       e.stopPropagation()
                       void copyRequest()
                     }}
-                    className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1.5 text-xs font-medium ring-1 ring-white/20 hover:bg-white/25"
+                    className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg bg-white dark:bg-slate-900/15 px-2.5 py-1.5 text-xs font-medium ring-1 ring-white/20 hover:bg-white dark:bg-slate-900/25"
                   >
                     <span className="truncate">{requestUrl.replace(/^https?:\/\//, '')}</span>
                     <CopyIcon width={13} height={13} className="shrink-0" />
@@ -274,7 +274,7 @@ export default function ReceiveScreen({ fiberId, incoming = null, ngnPerUsd, rat
                       Payment received
                     </p>
                   ) : (
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">How you get paid</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">How you get paid</p>
                   )}
                   <FlipButton onClick={() => setFlipped(false)} label="Show QR" />
                 </div>
@@ -319,21 +319,21 @@ export default function ReceiveScreen({ fiberId, incoming = null, ngnPerUsd, rat
                   </p>
                 )}
 
-                <dl className="mt-5 space-y-2 rounded-2xl bg-white/5 p-4 text-sm ring-1 ring-white/10">
+                <dl className="mt-5 space-y-2 rounded-2xl bg-white dark:bg-slate-900/5 p-4 text-sm ring-1 ring-white/10">
                   <div className="flex justify-between">
-                    <dt className="text-slate-400">Fee</dt>
+                    <dt className="text-slate-400 dark:text-slate-500">Fee</dt>
                     <dd className="font-semibold text-emerald-300">$0.00</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-slate-400">Arrives</dt>
+                    <dt className="text-slate-400 dark:text-slate-500">Arrives</dt>
                     <dd className="font-semibold">~2 seconds</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-slate-400">Route</dt>
+                    <dt className="text-slate-400 dark:text-slate-500">Route</dt>
                     <dd className="font-semibold">Fiber Network</dd>
                   </div>
                   <div className="flex justify-between border-t border-dashed border-white/10 pt-2">
-                    <dt className="text-slate-400">Status</dt>
+                    <dt className="text-slate-400 dark:text-slate-500">Status</dt>
                     <dd className="inline-flex items-center gap-1.5 font-semibold">
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${arrived ? 'bg-emerald-400' : invoice ? 'animate-pulse bg-amber-400' : 'bg-slate-500'}`}

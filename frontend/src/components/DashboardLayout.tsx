@@ -93,15 +93,15 @@ export default function DashboardLayout({
   }, [page])
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-50 antialiased">
       {/* Sidebar (desktop) */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 lg:flex">
         <div className="flex items-center gap-2.5 px-7 pb-7 pt-7">
           <img src={`${BASE}favicon.svg`} alt="" className="h-9 w-9 drop-shadow-md" />
-          <span className="text-2xl font-extrabold tracking-tight text-slate-900">Zitere</span>
+          <span className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">Zitere</span>
         </div>
 
-        <p className="px-8 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Menu</p>
+        <p className="px-8 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Menu</p>
         <nav className="flex-1 space-y-1 overflow-y-auto px-4">
           {NAV.filter((n) => !SIDEBAR_HIDDEN.includes(n.screen)).map(({ screen: target, label, icon: Icon }) => {
             const active = screen === target
@@ -114,14 +114,14 @@ export default function DashboardLayout({
                 className={`group relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm transition-all ${
                   active
                     ? 'bg-slate-950 font-semibold text-white shadow-lg shadow-slate-900/15'
-                    : 'font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900'
+                    : 'font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-50'
                 }`}
               >
                 <span
                   className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
                     active
                       ? 'bg-gradient-to-br from-blue-500 to-emerald-500 text-white'
-                      : 'bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-slate-800'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:bg-white dark:group-hover:bg-slate-800 group-hover:text-slate-800 dark:group-hover:text-slate-100'
                   }`}
                 >
                   <Icon width={18} height={18} />
@@ -138,18 +138,18 @@ export default function DashboardLayout({
           <div className="relative">
             <ShieldIcon className="text-emerald-300" />
             <p className="mt-2 text-sm font-semibold leading-snug">Get paid from anywhere on Fiber</p>
-            <p className="mt-1 text-xs text-slate-400">Share your pay link. No Zitere account needed to pay you.</p>
+            <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">Share your pay link. No Zitere account needed to pay you.</p>
             <button
               type="button"
               onClick={() => onNavigate('receive')}
-              className="mt-3 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-50"
+              className="mt-3 rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-950 dark:text-slate-50 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
             >
               Request money
             </button>
           </div>
         </div>
 
-        <div className="m-4 flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-3">
+        <div className="m-4 flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-3">
           <button
             type="button"
             onClick={() => onNavigate('settings')}
@@ -160,15 +160,15 @@ export default function DashboardLayout({
               {initialsOf(user?.fullName, email)}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-slate-800">{user?.fullName || name}</span>
-              <span className="block truncate text-xs text-slate-400">{user?.username ? `@${user.username}` : email}</span>
+              <span className="block truncate text-sm font-medium text-slate-800 dark:text-slate-100">{user?.fullName || name}</span>
+              <span className="block truncate text-xs text-slate-400 dark:text-slate-500">{user?.username ? `@${user.username}` : email}</span>
             </span>
           </button>
           <button
             type="button"
             onClick={onSignOut}
             title="Sign out"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+            className="rounded-lg p-1.5 text-slate-400 dark:text-slate-500 hover:bg-slate-200 dark:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-200"
           >
             <LogoutIcon />
           </button>
@@ -177,23 +177,23 @@ export default function DashboardLayout({
 
       <div className="lg:pl-64">
         {/* Top bar */}
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200/80 bg-white/80 px-4 py-3.5 backdrop-blur-xl sm:px-8 sm:py-4">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900/80 px-4 py-3.5 backdrop-blur-xl sm:px-8 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
             <img src={`${BASE}favicon.svg`} alt="" className="h-8 w-8 lg:hidden" />
             <div className="min-w-0">
               <h1 className="truncate text-lg font-bold tracking-tight sm:text-xl">
                 {page ? page.title : `Hi, ${name} 👋`}
               </h1>
-              <p className="hidden truncate text-sm text-slate-500 sm:block">
+              <p className="hidden truncate text-sm text-slate-500 dark:text-slate-400 sm:block">
                 {page ? page.subtitle : 'Hold dollars, send on Fiber and cash out to naira'}
               </p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-3">
-            <span className="hidden items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-medium text-blue-700 sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-blue-700 sm:inline-flex">
               <SwapIcon width={14} height={14} />
               $1 = ₦{ngnPerUsd.toLocaleString('en-NG')}
-              {rateIsDemo ? <span className="text-slate-400">(fallback)</span> : <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" title="Live rate" />}
+              {rateIsDemo ? <span className="text-slate-400 dark:text-slate-500">(fallback)</span> : <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" title="Live rate" />}
             </span>
             <ProfileMenu user={user} email={email} fiberId={fiberId} onNavigate={onNavigate} onSignOut={onSignOut} />
           </div>
@@ -224,7 +224,7 @@ export default function DashboardLayout({
                   <span className="-mt-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-emerald-500 text-white shadow-xl shadow-blue-600/40 ring-4 ring-slate-50 transition-transform active:scale-95">
                     <Icon width={26} height={26} />
                   </span>
-                  <span className={`mt-1 text-[10px] font-semibold ${active ? 'text-white' : 'text-slate-400'}`}>Add</span>
+                  <span className={`mt-1 text-[10px] font-semibold ${active ? 'text-white' : 'text-slate-400 dark:text-slate-500'}`}>Add</span>
                 </NavLink>
               )
             }
@@ -235,10 +235,10 @@ export default function DashboardLayout({
                 active={active}
                 onNavigate={onNavigate}
                 className={`flex flex-col items-center gap-1 pb-1.5 pt-1 text-[10px] font-semibold transition-colors ${
-                  active ? 'text-white' : 'text-slate-400'
+                  active ? 'text-white' : 'text-slate-400 dark:text-slate-500'
                 }`}
               >
-                <span className={`flex h-8 w-12 items-center justify-center rounded-full ${active ? 'bg-white/15' : ''}`}>
+                <span className={`flex h-8 w-12 items-center justify-center rounded-full ${active ? 'bg-white dark:bg-slate-900/15' : ''}`}>
                   <Icon width={20} height={20} />
                 </span>
                 {target === 'wallet' ? 'Home' : target === 'transactions' ? 'Activity' : item.label}

@@ -66,7 +66,7 @@ export default function CashOutScreen({ balanceUSD, ngnPerUsd, rateIsDemo, onDon
 
   if (receipt) {
     return (
-      <div className="mx-auto max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8">
+      <div className="mx-auto max-w-md rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-xl shadow-slate-200/50 sm:p-8">
         <Receipt
           title="Cashed out to bank"
           amountUSD={receipt.removedUSD}
@@ -96,16 +96,16 @@ export default function CashOutScreen({ balanceUSD, ngnPerUsd, rateIsDemo, onDon
 
           <div className="relative">
             {/* You send */}
-            <div className={`rounded-2xl bg-white/[0.06] p-4 ring-1 sm:p-5 ${tooMuch ? 'ring-rose-400/60' : 'ring-white/10'}`}>
+            <div className={`rounded-2xl bg-white dark:bg-slate-900/[0.06] p-4 ring-1 sm:p-5 ${tooMuch ? 'ring-rose-400/60' : 'ring-white/10'}`}>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">You send</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-white ring-1 ring-white/15">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">You send</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white dark:bg-slate-900/10 px-2.5 py-1 text-xs font-semibold text-white ring-1 ring-white/15">
                   <span className="flex h-4 w-4 items-center justify-center rounded-full bg-blue-500 text-[10px] font-black">$</span>
                   USD
                 </span>
               </div>
               <label className="mt-2 flex items-baseline gap-1">
-                <span className="text-3xl font-bold text-slate-500 sm:text-4xl">$</span>
+                <span className="text-3xl font-bold text-slate-500 dark:text-slate-400 sm:text-4xl">$</span>
                 <input
                   inputMode="decimal"
                   autoFocus
@@ -117,7 +117,7 @@ export default function CashOutScreen({ balanceUSD, ngnPerUsd, rateIsDemo, onDon
                     if (/^\d{0,6}(\.\d{0,2})?$/.test(v)) setAmount(v)
                   }}
                   disabled={busy}
-                  className="w-full min-w-0 bg-transparent text-4xl font-extrabold tabular-nums tracking-tight text-white outline-none placeholder:text-slate-700 sm:text-5xl"
+                  className="w-full min-w-0 bg-transparent text-4xl font-extrabold tabular-nums tracking-tight text-white outline-none placeholder:text-slate-700 dark:text-slate-200 sm:text-5xl"
                 />
               </label>
               <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
@@ -130,8 +130,8 @@ export default function CashOutScreen({ balanceUSD, ngnPerUsd, rateIsDemo, onDon
                       onClick={() => setAmount(String(n))}
                       className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                         usd === n
-                          ? 'bg-white text-slate-950 shadow-lg shadow-white/10'
-                          : 'bg-white/10 text-slate-200 ring-1 ring-white/15 hover:bg-white/20'
+                          ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-lg shadow-white/10'
+                          : 'bg-white dark:bg-slate-900/10 text-slate-200 ring-1 ring-white/15 hover:bg-white/20'
                       }`}
                     >
                       ${n}
@@ -144,7 +144,7 @@ export default function CashOutScreen({ balanceUSD, ngnPerUsd, rateIsDemo, onDon
                       onClick={() => setAmount(balanceUSD.toFixed(2))}
                       className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                         usd === Math.round(balanceUSD * 100) / 100
-                          ? 'bg-white text-slate-950 shadow-lg shadow-white/10'
+                          ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-lg shadow-white/10'
                           : 'bg-blue-500/20 text-blue-200 ring-1 ring-blue-400/30 hover:bg-blue-500/30'
                       }`}
                     >
@@ -152,7 +152,7 @@ export default function CashOutScreen({ balanceUSD, ngnPerUsd, rateIsDemo, onDon
                     </button>
                   ) : null}
                 </div>
-                <span className={`shrink-0 text-xs tabular-nums ${tooMuch ? 'font-semibold text-rose-300' : 'text-slate-400'}`}>
+                <span className={`shrink-0 text-xs tabular-nums ${tooMuch ? 'font-semibold text-rose-300' : 'text-slate-400 dark:text-slate-500'}`}>
                   {tooMuch ? 'Over balance' : `Available $${balanceUSD.toFixed(2)}`}
                 </span>
               </div>
@@ -167,7 +167,7 @@ export default function CashOutScreen({ balanceUSD, ngnPerUsd, rateIsDemo, onDon
                 </span>
                 $1 = {ngnText(ngnPerUsd)}
                 <span className={`h-1.5 w-1.5 rounded-full ${rateIsDemo ? 'bg-amber-400' : 'bg-emerald-400'}`} />
-                <span className="text-slate-500">{rateIsDemo ? 'fallback' : 'live'}</span>
+                <span className="text-slate-500 dark:text-slate-400">{rateIsDemo ? 'fallback' : 'live'}</span>
               </span>
             </div>
 
@@ -176,20 +176,20 @@ export default function CashOutScreen({ balanceUSD, ngnPerUsd, rateIsDemo, onDon
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-blue-200/80">You get</span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-400/30">
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-400 text-[9px] font-black text-slate-950">O</span>
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-400 text-[9px] font-black text-slate-950 dark:text-slate-50">O</span>
                   OPay
                 </span>
               </div>
               <p key={ngn} className="mt-2 animate-[pop_.25s_ease-out] truncate text-4xl font-extrabold tabular-nums tracking-tight text-blue-200 sm:text-5xl">
                 {ngnText(ngn)}
               </p>
-              <p className="mt-1 text-xs text-slate-400">Fee ₦0 · paid out to your bank account</p>
+              <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">Fee ₦0 · paid out to your bank account</p>
             </div>
 
             <button
               type="submit"
               disabled={busy || !valid}
-              className="group relative mt-5 flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-500 via-blue-500 to-emerald-400 px-5 py-4 text-base font-bold text-white shadow-xl shadow-blue-500/25 transition-all hover:shadow-blue-500/40 disabled:cursor-not-allowed disabled:from-slate-700 disabled:via-slate-700 disabled:to-slate-700 disabled:text-slate-400 disabled:shadow-none"
+              className="group relative mt-5 flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-500 via-blue-500 to-emerald-400 px-5 py-4 text-base font-bold text-white shadow-xl shadow-blue-500/25 transition-all hover:shadow-blue-500/40 disabled:cursor-not-allowed disabled:from-slate-700 disabled:via-slate-700 disabled:to-slate-700 disabled:text-slate-400 dark:disabled:text-slate-500 disabled:shadow-none"
             >
               <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-enabled:group-hover:translate-x-full" />
               {busy ? (
@@ -209,38 +209,38 @@ export default function CashOutScreen({ balanceUSD, ngnPerUsd, rateIsDemo, onDon
 
         {/* Side: steps + breakdown */}
         <div className="space-y-5 lg:col-span-2">
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6">
             <h2 className="text-sm font-bold">How it works</h2>
             <Steps steps={STEPS} active={step} />
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6">
             <h2 className="text-sm font-bold">Breakdown</h2>
             <dl className="mt-3 space-y-2.5 text-sm">
               <div className="flex justify-between">
-                <dt className="text-slate-500">You send</dt>
+                <dt className="text-slate-500 dark:text-slate-400">You send</dt>
                 <dd className="font-semibold tabular-nums">${usd.toFixed(2)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500">Rate</dt>
+                <dt className="text-slate-500 dark:text-slate-400">Rate</dt>
                 <dd className="font-semibold tabular-nums">{ngnText(ngnPerUsd)} / $1</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500">Fee</dt>
+                <dt className="text-slate-500 dark:text-slate-400">Fee</dt>
                 <dd className="font-semibold text-emerald-600">$0.00</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500">Balance after</dt>
+                <dt className="text-slate-500 dark:text-slate-400">Balance after</dt>
                 <dd className={`font-semibold tabular-nums ${tooMuch ? 'text-rose-600' : ''}`}>
                   {tooMuch ? '-' : `$${left.toFixed(2)}`}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-dashed border-slate-200 pt-2.5">
+              <div className="flex justify-between border-t border-dashed border-slate-200 dark:border-slate-700 pt-2.5">
                 <dt className="font-semibold">You get</dt>
                 <dd className="text-lg font-extrabold tabular-nums">{ngnText(ngn)}</dd>
               </div>
             </dl>
-            <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-100">
+            <p className="mt-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-100">
               The bank / OPay payout is simulated in this demo: no real naira moves. The rate is{' '}
               {rateIsDemo ? 'a fixed fallback' : 'live'}.
             </p>

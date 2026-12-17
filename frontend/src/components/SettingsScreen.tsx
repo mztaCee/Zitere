@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { payLink } from '../api'
 import { notify } from '../notify'
 import { HIDE_KEY, initialsOf } from '../profile'
+import { readTheme, setTheme, type ThemeMode } from '../theme'
 import ProfileForm from './ProfileForm'
 import { BackLink } from './flow'
 import { BoltIcon, CopyIcon, EyeOffIcon, LinkIcon, LogoutIcon, ShieldIcon, SwapIcon, UserIcon } from './icons'
@@ -22,9 +23,9 @@ interface SettingsScreenProps {
 
 function Section({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+    <section className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6">
       <h2 className="flex items-center gap-2 text-sm font-bold">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">{icon}</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">{icon}</span>
         {title}
       </h2>
       <div className="mt-4">{children}</div>
@@ -34,16 +35,16 @@ function Section({ title, icon, children }: { title: string; icon: ReactNode; ch
 
 function CopyRow({ label, value, display, onCopy }: { label: string; value: string; display?: string; onCopy: () => void }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-slate-50 px-3.5 py-3 ring-1 ring-slate-100">
+    <div className="flex items-center gap-3 rounded-2xl bg-slate-50 dark:bg-slate-950 px-3.5 py-3 ring-1 ring-slate-100 dark:ring-slate-800">
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
-        <p className="truncate font-mono text-sm font-semibold text-slate-800">{display ?? value}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">{label}</p>
+        <p className="truncate font-mono text-sm font-semibold text-slate-800 dark:text-slate-100">{display ?? value}</p>
       </div>
       <button
         type="button"
         onClick={onCopy}
         disabled={!value}
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100 disabled:opacity-50"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 ring-1 ring-slate-200 dark:ring-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50"
       >
         <CopyIcon width={15} height={15} />
         Copy
@@ -57,10 +58,10 @@ function Toggle({ on, onChange, label, detail }: { on: boolean; onChange: (on: b
     <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center gap-3 text-left">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{label}</p>
-        <p className="text-xs text-slate-500">{detail}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{detail}</p>
       </div>
-      <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-emerald-500' : 'bg-slate-200'}`}>
-        <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? 'left-6' : 'left-1'}`} />
+      <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}`}>
+        <span className={`absolute top-1 h-5 w-5 rounded-full bg-white dark:bg-slate-900 shadow transition-all ${on ? 'left-6' : 'left-1'}`} />
       </span>
     </button>
   )
@@ -79,6 +80,7 @@ export default function SettingsScreen({
   setStatus,
 }: SettingsScreenProps) {
   const [hideBalance, setHideBalance] = useState(() => localStorage.getItem(HIDE_KEY) === '1')
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => readTheme())
   // Remount the form after a save so "changed" resets to the saved values.
   const [formKey, setFormKey] = useState(0)
   const link = fiberId ? payLink(fiberId) : ''
@@ -107,18 +109,18 @@ export default function SettingsScreen({
             <p className="truncate text-2xl font-extrabold tracking-tight sm:text-3xl">{user?.fullName || 'Your profile'}</p>
             <p className="mt-0.5 truncate text-base font-semibold text-emerald-300">{user?.username ? `@${user.username}` : 'No username yet'}</p>
             <div className="mt-3 flex flex-wrap gap-2 text-xs">
-              <span className="rounded-full bg-white/10 px-3 py-1 text-slate-200 ring-1 ring-white/15">{email}</span>
+              <span className="rounded-full bg-white dark:bg-slate-900/10 px-3 py-1 text-slate-200 ring-1 ring-white/15">{email}</span>
               {fiberId ? (
                 <button
                   type="button"
                   onClick={() => void copy('Zitere ID', fiberId)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 font-mono text-slate-200 ring-1 ring-white/15 hover:bg-white/20"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-slate-900/10 px-3 py-1 font-mono text-slate-200 ring-1 ring-white/15 hover:bg-white/20"
                 >
                   {fiberId}
                   <CopyIcon width={13} height={13} />
                 </button>
               ) : null}
-              {since ? <span className="rounded-full bg-white/5 px-3 py-1 text-slate-400 ring-1 ring-white/10">Member since {since}</span> : null}
+              {since ? <span className="rounded-full bg-white dark:bg-slate-900/5 px-3 py-1 text-slate-400 dark:text-slate-500 ring-1 ring-white/10">Member since {since}</span> : null}
             </div>
           </div>
         </div>
@@ -138,21 +140,21 @@ export default function SettingsScreen({
                 notify.success('Profile updated', `@${saved.username}`)
               }}
             >
-              <label className="mt-4 block text-xs font-semibold text-slate-600" htmlFor="profile-email">
+              <label className="mt-4 block text-xs font-semibold text-slate-600 dark:text-slate-300" htmlFor="profile-email">
                 Email
               </label>
               <input
                 id="profile-email"
                 value={email}
                 readOnly
-                className="mt-1.5 w-full cursor-not-allowed rounded-2xl border border-slate-200 bg-slate-100 px-4 py-3.5 text-base text-slate-500 outline-none"
+                className="mt-1.5 w-full cursor-not-allowed rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-3.5 text-base text-slate-500 dark:text-slate-400 outline-none"
               />
-              <p className="mt-1.5 text-xs text-slate-400">You sign in with this email. It can't be changed yet.</p>
+              <p className="mt-1.5 text-xs text-slate-400 dark:text-slate-500">You sign in with this email. It can't be changed yet.</p>
             </ProfileForm>
           </Section>
 
           <Section title="Your Fiber identity" icon={<BoltIcon width={18} height={18} />}>
-            <p className="-mt-1 mb-3 text-sm text-slate-500">Anyone on Fiber Network can pay you with these. No Zitere account needed.</p>
+            <p className="-mt-1 mb-3 text-sm text-slate-500 dark:text-slate-400">Anyone on Fiber Network can pay you with these. No Zitere account needed.</p>
             <div className="space-y-2.5">
               <CopyRow label="Zitere ID" value={fiberId} onCopy={() => void copy('Zitere ID', fiberId)} />
               <CopyRow
@@ -177,6 +179,37 @@ export default function SettingsScreen({
         </div>
 
         <div className="space-y-5 lg:col-span-2">
+
+          <Section title="Appearance" icon={<EyeOffIcon width={18} height={18} />}>
+            <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">Choose how Zitere looks on this device.</p>
+            <div className="grid grid-cols-3 gap-2">
+              {([
+                { id: 'light', label: 'Light' },
+                { id: 'dark', label: 'Dark' },
+                { id: 'system', label: 'System' },
+              ] as const).map((opt) => {
+                const on = themeMode === opt.id
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setThemeMode(opt.id)
+                      setTheme(opt.id)
+                    }}
+                    className={`rounded-2xl px-3 py-3 text-sm font-semibold ring-1 transition ${
+                      on
+                        ? 'bg-slate-950 text-white ring-slate-950 dark:bg-white dark:text-slate-950 dark:ring-white'
+                        : 'bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 ring-slate-200 dark:ring-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                )
+              })}
+            </div>
+          </Section>
+
           <Section title="Preferences" icon={<EyeOffIcon width={18} height={18} />}>
             <Toggle
               on={hideBalance}
@@ -192,35 +225,35 @@ export default function SettingsScreen({
           <Section title="Network" icon={<SwapIcon width={18} height={18} />}>
             <dl className="space-y-2.5 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-500">Fiber network</dt>
+                <dt className="text-slate-500 dark:text-slate-400">Fiber network</dt>
                 <dd className="inline-flex items-center gap-1.5 font-semibold capitalize">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   {asset?.network ?? 'connecting'}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-500">Dollar asset</dt>
+                <dt className="text-slate-500 dark:text-slate-400">Dollar asset</dt>
                 <dd className="font-semibold">{asset?.name ?? '-'}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-500">Naira rate</dt>
+                <dt className="text-slate-500 dark:text-slate-400">Naira rate</dt>
                 <dd className="font-semibold tabular-nums">
                   ₦{ngnPerUsd.toLocaleString('en-NG')} / $1{' '}
                   <span className={rateIsDemo ? 'text-amber-600' : 'text-emerald-600'}>{rateIsDemo ? '(fallback)' : '(live)'}</span>
                 </dd>
               </div>
             </dl>
-            <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-100">
+            <p className="mt-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-800 ring-1 ring-amber-100">
               Demo on Fiber testnet: OPay top-ups and bank cash-outs are simulated.
             </p>
           </Section>
 
           <Section title="Account" icon={<ShieldIcon width={18} height={18} />}>
-            <p className="-mt-1 text-sm text-slate-500">Signed in on this device with a one-time email code.</p>
+            <p className="-mt-1 text-sm text-slate-500 dark:text-slate-400">Signed in on this device with a one-time email code.</p>
             <button
               type="button"
               onClick={onSignOut}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700 hover:bg-rose-100"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-sm font-bold text-rose-700 hover:bg-rose-100"
             >
               <LogoutIcon width={18} height={18} />
               Sign out

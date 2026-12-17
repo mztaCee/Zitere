@@ -43,8 +43,8 @@ function HeroAction({
       <span
         className={`flex h-14 w-14 items-center justify-center rounded-full transition-all sm:h-auto sm:w-auto sm:gap-2 sm:rounded-xl sm:px-5 sm:py-3 sm:text-sm sm:font-semibold ${
           primary
-            ? 'bg-white text-slate-950 shadow-lg shadow-white/10 group-hover:bg-blue-50'
-            : 'bg-white/10 text-white ring-1 ring-white/15 backdrop-blur group-hover:bg-white/20'
+            ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-lg shadow-white/10 group-hover:bg-blue-50 dark:hover:bg-blue-950/40'
+            : 'bg-white dark:bg-slate-900/10 text-white ring-1 ring-white/15 backdrop-blur group-hover:bg-white dark:group-hover:bg-slate-800/20'
         }`}
       >
         {icon}
@@ -77,13 +77,13 @@ function QuickTile({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="group relative flex flex-col items-start overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 text-left transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-200/60 disabled:opacity-60 sm:p-5"
+      className="group relative flex flex-col items-start overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 text-left transition-all hover:-translate-y-0.5 hover:border-slate-300 dark:border-slate-600 hover:shadow-lg hover:shadow-slate-200/60 disabled:opacity-60 sm:p-5"
     >
       <span className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg ${gradient}`}>
         {icon}
       </span>
-      <span className="mt-4 text-sm font-semibold text-slate-900">{title}</span>
-      <span className="mt-0.5 text-xs leading-relaxed text-slate-500">{detail}</span>
+      <span className="mt-4 text-sm font-semibold text-slate-900 dark:text-slate-50">{title}</span>
+      <span className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{detail}</span>
       <span className="mt-3 inline-flex items-center gap-0.5 text-xs font-semibold text-blue-600">
         {cta ?? 'Open'}
         <ChevronRightIcon width={14} height={14} className="transition-transform group-hover:translate-x-0.5" />
@@ -108,17 +108,17 @@ function BalanceCard({
   onChip?: () => void
 }) {
   return (
-    <div className="relative w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 sm:w-auto sm:min-w-0 sm:flex-1">
+    <div className="relative w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:w-auto sm:min-w-0 sm:flex-1">
       <span className={`flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br text-sm font-bold text-white shadow-md ${badgeClass}`}>
         {badge}
       </span>
-      <p className="mt-4 text-xs font-medium text-slate-500">{label}</p>
+      <p className="mt-4 text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
       <p className="mt-0.5 truncate text-xl font-bold tabular-nums tracking-tight">{amount}</p>
       <button
         type="button"
         onClick={onChip}
         disabled={!onChip}
-        className="mt-3 inline-flex max-w-full items-center gap-1.5 truncate rounded-md bg-slate-50 px-2 py-1 text-xs text-slate-600 ring-1 ring-slate-100 enabled:hover:bg-slate-100"
+        className="mt-3 inline-flex max-w-full items-center gap-1.5 truncate rounded-md bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs text-slate-600 dark:text-slate-300 ring-1 ring-slate-100 dark:ring-slate-800 enabled:hover:bg-slate-100 dark:hover:bg-slate-800"
       >
         {chip}
       </button>
@@ -133,10 +133,10 @@ function LiveRow({ label, live, detail }: { label: string; live: boolean; detail
         className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${live ? 'bg-emerald-500 shadow-[0_0_0_3px] shadow-emerald-100' : 'bg-amber-400 shadow-[0_0_0_3px] shadow-amber-100'}`}
       />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-slate-800">{label}</p>
-        <p className="text-xs text-slate-500">{detail}</p>
+        <p className="text-sm font-medium text-slate-800 dark:text-slate-100">{label}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{detail}</p>
       </div>
-      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${live ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${live ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700'}`}>
         {live ? 'Live' : 'Simulated'}
       </span>
     </li>
@@ -202,12 +202,12 @@ export default function WalletScreen({
                 type="button"
                 onClick={toggleHidden}
                 title={hidden ? 'Show balance' : 'Hide balance'}
-                className="rounded-full p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                className="rounded-full p-1 text-slate-400 dark:text-slate-500 hover:bg-white/10 hover:text-white"
               >
                 {hidden ? <EyeOffIcon width={18} height={18} /> : <EyeIcon width={18} height={18} />}
               </button>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-slate-200 ring-1 ring-white/15">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-slate-900/10 px-2.5 py-1 text-[11px] font-medium text-slate-200 ring-1 ring-white/15">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
@@ -219,9 +219,9 @@ export default function WalletScreen({
           <div className="mt-3 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-5xl font-extrabold tabular-nums tracking-tight sm:text-6xl">{usd}</p>
-              <p className="mt-2 text-sm text-slate-400">
+              <p className="mt-2 text-sm text-slate-400 dark:text-slate-500">
                 ≈ <span className="font-semibold text-slate-200">{ngn}</span>
-                <span className="mx-1.5 text-slate-600">•</span>
+                <span className="mx-1.5 text-slate-600 dark:text-slate-300">•</span>
                 {rate} {rateIsDemo ? '(fallback)' : 'live'}
               </p>
             </div>
@@ -357,7 +357,7 @@ export default function WalletScreen({
 
       {/* Activity + side panel */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 lg:col-span-2">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6 lg:col-span-2">
           <div className="mb-1 flex items-center justify-between">
             <h2 className="text-base font-bold">Recent activity</h2>
             {history.length > 0 ? (
@@ -387,14 +387,14 @@ export default function WalletScreen({
                 <button
                   type="button"
                   onClick={() => copy(fiberId, 'Zitere ID')}
-                  className="rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50"
+                  className="rounded-xl bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950/40"
                 >
                   Copy ID
                 </button>
                 <button
                   type="button"
                   onClick={() => copy(payLink(fiberId), 'Pay link')}
-                  className="rounded-xl bg-white/15 px-3 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 hover:bg-white/25"
+                  className="rounded-xl bg-white dark:bg-slate-900/15 px-3 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 hover:bg-white dark:bg-slate-900/25"
                 >
                   Copy pay link
                 </button>
@@ -402,12 +402,12 @@ export default function WalletScreen({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
             <div className="flex items-center gap-2">
               <ShieldIcon className="text-emerald-600" />
               <h2 className="text-sm font-bold">What's live</h2>
             </div>
-            <ul className="mt-1 divide-y divide-slate-100">
+            <ul className="mt-1 divide-y divide-slate-100 dark:divide-slate-800">
               <LiveRow label="Fiber payments" live detail={`Real ${asset?.name ?? 'stablecoin'} on Fiber ${asset?.network ?? ''}`} />
               <LiveRow label="NGN / USD rate" live={!rateIsDemo} detail={rateIsDemo ? 'Feed unreachable, using fallback' : 'Daily market rate'} />
               <LiveRow label="OPay top-up and payout" live={false} detail="No real naira moves yet" />

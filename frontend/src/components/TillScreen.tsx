@@ -85,12 +85,12 @@ export default function TillScreen({ fiberId, onPaid, onBack, setStatus }: TillS
           <div className="relative">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-blue-500 text-slate-950">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-blue-500 text-slate-950 dark:text-slate-50">
                   <StoreIcon width={22} height={22} />
                 </span>
                 <div className="min-w-0">
                   <p className="text-base font-bold">Merchant till</p>
-                  <p className="truncate font-mono text-xs text-slate-400">{fiberId || '...'}</p>
+                  <p className="truncate font-mono text-xs text-slate-400 dark:text-slate-500">{fiberId || '...'}</p>
                 </div>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-400/30">
@@ -103,7 +103,7 @@ export default function TillScreen({ fiberId, onPaid, onBack, setStatus }: TillS
               paid ? (
                 /* Paid */
                 <div className="flex flex-col items-center py-10 text-center">
-                  <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-emerald-400 text-slate-950 shadow-2xl shadow-emerald-500/40">
+                  <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-emerald-400 text-slate-950 dark:text-slate-50 shadow-2xl shadow-emerald-500/40">
                     <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/40" />
                     <svg viewBox="0 0 24 24" width={44} height={44} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="m5 12.5 4.5 4.5L19 7.5" />
@@ -113,11 +113,11 @@ export default function TillScreen({ fiberId, onPaid, onBack, setStatus }: TillS
                   <p className="mt-1 animate-[pop_.4s_ease-out] text-6xl font-extrabold tabular-nums tracking-tight">
                     ${invoice.amountUSD.toFixed(2)}
                   </p>
-                  <p className="mt-2 text-sm text-slate-400">Settled on Fiber · added to your balance</p>
+                  <p className="mt-2 text-sm text-slate-400 dark:text-slate-500">Settled on Fiber · added to your balance</p>
                   <button
                     type="button"
                     onClick={newSale}
-                    className="mt-8 w-full rounded-2xl bg-white px-5 py-4 text-base font-bold text-slate-950 shadow-xl shadow-white/10 hover:bg-slate-100"
+                    className="mt-8 w-full rounded-2xl bg-white dark:bg-slate-900 px-5 py-4 text-base font-bold text-slate-950 dark:text-slate-50 shadow-xl shadow-white/10 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     New sale
                   </button>
@@ -125,9 +125,9 @@ export default function TillScreen({ fiberId, onPaid, onBack, setStatus }: TillS
               ) : (
                 /* Customer scans */
                 <div className="mt-6 flex flex-col items-center text-center">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Customer pays</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Customer pays</p>
                   <p className="mt-1 text-5xl font-extrabold tabular-nums tracking-tight">${invoice.amountUSD.toFixed(2)}</p>
-                  <div className="mt-5 rounded-3xl bg-white p-4 shadow-2xl shadow-emerald-500/30 ring-4 ring-emerald-400/30">
+                  <div className="mt-5 rounded-3xl bg-white dark:bg-slate-900 p-4 shadow-2xl shadow-emerald-500/30 ring-4 ring-emerald-400/30">
                     <QRCodeSVG value={invoice.invoice} size={208} level="M" marginSize={0} />
                   </div>
                   <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-slate-300">
@@ -138,14 +138,14 @@ export default function TillScreen({ fiberId, onPaid, onBack, setStatus }: TillS
                     <button
                       type="button"
                       onClick={newSale}
-                      className="rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold ring-1 ring-white/15 hover:bg-white/20"
+                      className="rounded-2xl bg-white dark:bg-slate-900/10 px-4 py-3 text-sm font-semibold ring-1 ring-white/15 hover:bg-white/20"
                     >
                       Change amount
                     </button>
                     <button
                       type="button"
                       onClick={onBack}
-                      className="rounded-2xl bg-white/5 px-4 py-3 text-sm font-semibold text-slate-300 ring-1 ring-white/10 hover:bg-white/10"
+                      className="rounded-2xl bg-white dark:bg-slate-900/5 px-4 py-3 text-sm font-semibold text-slate-300 ring-1 ring-white/10 hover:bg-white/10"
                     >
                       Close till
                     </button>
@@ -155,10 +155,10 @@ export default function TillScreen({ fiberId, onPaid, onBack, setStatus }: TillS
             ) : (
               /* Keypad */
               <form onSubmit={submit} className="mt-6">
-                <label className="block rounded-2xl bg-white/[0.06] p-4 text-center ring-1 ring-white/10 focus-within:ring-2 focus-within:ring-emerald-400/60 sm:p-5">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Charge customer</span>
+                <label className="block rounded-2xl bg-white dark:bg-slate-900/[0.06] p-4 text-center ring-1 ring-white/10 focus-within:ring-2 focus-within:ring-emerald-400/60 sm:p-5">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Charge customer</span>
                   <span className="mt-1 flex items-baseline justify-center gap-1">
-                    <span className="text-3xl font-bold text-slate-500 sm:text-4xl">$</span>
+                    <span className="text-3xl font-bold text-slate-500 dark:text-slate-400 sm:text-4xl">$</span>
                     <input
                       inputMode="decimal"
                       autoFocus
@@ -168,7 +168,7 @@ export default function TillScreen({ fiberId, onPaid, onBack, setStatus }: TillS
                       onChange={(e) => put(e.target.value.replace(/[^\d.]/g, ''))}
                       disabled={busy}
                       size={Math.max(4, amount.length)}
-                      className="min-w-0 bg-transparent text-center text-5xl [field-sizing:content] font-extrabold tabular-nums tracking-tight text-white outline-none placeholder:text-slate-700 sm:text-6xl"
+                      className="min-w-0 bg-transparent text-center text-5xl [field-sizing:content] font-extrabold tabular-nums tracking-tight text-white outline-none placeholder:text-slate-700 dark:text-slate-200 sm:text-6xl"
                     />
                   </span>
                 </label>
@@ -182,8 +182,8 @@ export default function TillScreen({ fiberId, onPaid, onBack, setStatus }: TillS
                       onClick={() => setAmount(String(n))}
                       className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
                         usd === n
-                          ? 'bg-white text-slate-950 shadow-lg shadow-white/10'
-                          : 'bg-white/10 text-slate-200 ring-1 ring-white/15 hover:bg-white/20'
+                          ? 'bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-lg shadow-white/10'
+                          : 'bg-white dark:bg-slate-900/10 text-slate-200 ring-1 ring-white/15 hover:bg-white/20'
                       }`}
                     >
                       ${n}
@@ -199,7 +199,7 @@ export default function TillScreen({ fiberId, onPaid, onBack, setStatus }: TillS
                       disabled={busy}
                       onClick={() => press(k)}
                       aria-label={k === 'del' ? 'Delete' : k}
-                      className="flex h-14 items-center justify-center rounded-2xl bg-white/[0.06] text-2xl font-bold ring-1 ring-white/10 transition-all hover:bg-white/15 active:scale-95 disabled:opacity-50"
+                      className="flex h-14 items-center justify-center rounded-2xl bg-white dark:bg-slate-900/[0.06] text-2xl font-bold ring-1 ring-white/10 transition-all hover:bg-white dark:bg-slate-900/15 active:scale-95 disabled:opacity-50"
                     >
                       {k === 'del' ? (
                         <svg viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -215,7 +215,7 @@ export default function TillScreen({ fiberId, onPaid, onBack, setStatus }: TillS
                 <button
                   type="submit"
                   disabled={busy || !usd}
-                  className="group relative mt-5 flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-blue-500 px-5 py-4 text-base font-bold text-slate-950 shadow-xl shadow-emerald-500/25 transition-all hover:shadow-emerald-500/40 disabled:cursor-not-allowed disabled:from-slate-700 disabled:via-slate-700 disabled:to-slate-700 disabled:text-slate-400 disabled:shadow-none"
+                  className="group relative mt-5 flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-blue-500 px-5 py-4 text-base font-bold text-slate-950 dark:text-slate-50 shadow-xl shadow-emerald-500/25 transition-all hover:shadow-emerald-500/40 disabled:cursor-not-allowed disabled:from-slate-700 disabled:via-slate-700 disabled:to-slate-700 disabled:text-slate-400 dark:disabled:text-slate-500 disabled:shadow-none"
                 >
                   <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-enabled:group-hover:translate-x-full" />
                   {busy ? (
@@ -237,14 +237,14 @@ export default function TillScreen({ fiberId, onPaid, onBack, setStatus }: TillS
 
         {/* Side: session + invoice */}
         <div className="space-y-5 lg:col-span-2">
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6">
             <h2 className="text-sm font-bold">This session</h2>
             <div className="mt-3 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-100">
-                <p className="text-xs text-slate-500">Sales</p>
+              <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 p-3 ring-1 ring-slate-100 dark:ring-slate-800">
+                <p className="text-xs text-slate-500 dark:text-slate-400">Sales</p>
                 <p key={sales.count} className="mt-0.5 animate-[pop_.3s_ease-out] text-2xl font-extrabold tabular-nums">{sales.count}</p>
               </div>
-              <div className="rounded-2xl bg-emerald-50 p-3 ring-1 ring-emerald-100">
+              <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 p-3 ring-1 ring-emerald-100">
                 <p className="text-xs text-emerald-700">Taken</p>
                 <p key={sales.totalUSD} className="mt-0.5 animate-[pop_.3s_ease-out] text-2xl font-extrabold tabular-nums text-emerald-700">
                   ${sales.totalUSD.toFixed(2)}
@@ -256,7 +256,7 @@ export default function TillScreen({ fiberId, onPaid, onBack, setStatus }: TillS
           {invoice ? (
             <InvoiceBox key={invoice.paymentHash} invoice={invoice} onPaid={handlePaid} />
           ) : (
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+            <div className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6">
               <h2 className="text-sm font-bold">How the till works</h2>
               <ol className="mt-3 space-y-3 text-sm">
                 {[
@@ -265,12 +265,12 @@ export default function TillScreen({ fiberId, onPaid, onBack, setStatus }: TillS
                   ['Paid in seconds', 'The sale lands in your Zitere balance, no fee.'],
                 ].map(([title, detail], i) => (
                   <li key={title} className="flex gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-600">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">
                       {i + 1}
                     </span>
                     <div>
                       <p className="font-semibold">{title}</p>
-                      <p className="text-xs text-slate-500">{detail}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{detail}</p>
                     </div>
                   </li>
                 ))}
